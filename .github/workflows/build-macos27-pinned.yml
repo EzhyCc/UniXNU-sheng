@@ -34,6 +34,8 @@ env:
   UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
   UNIXNU_LAB_PASSWORD: ${{ secrets.UNIXNU_LAB_PASSWORD }}
   BUILD_DIR: UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos
+  # The build tree copies scripts/, so pass the pinned workspace checkout explicitly.
+  NATIVE_METAL_DIR: ${{ github.workspace }}/NativeMetal
 
 jobs:
   images:
@@ -223,6 +225,41 @@ jobs:
           actual="$(git -C "$repo" rev-parse HEAD)"
           test "$actual" = "95719d8a895bf8170851e9844d9b4092b1d2b6fe"
           echo "Seeded FreeBSD source at $actual"
+
+      - name: Verify NativeMetal source
+        env:
+          EXPECTED_NM: 8a563a882c5ce6e5c9dd337d7d55296d0350c248
+        run: |
+          set -euo pipefail
+          expected="$GITHUB_WORKSPACE/NativeMetal"
+          if [ -z "${NATIVE_METAL_DIR:-}" ] || [ ! -d "$NATIVE_METAL_DIR" ]; then
+            echo "::error::NativeMetal checkout missing at ${NATIVE_METAL_DIR:-<unset>}"
+            exit 1
+          fi
+          actual_path="$(cd "$NATIVE_METAL_DIR" && pwd -P)"
+          expected_path="$(cd "$expected" && pwd -P)"
+          if [ "$actual_path" != "$expected_path" ]; then
+            echo "::error::NATIVE_METAL_DIR does not point to the workspace NativeMetal checkout"
+            exit 1
+          fi
+          head="$(git -C "$NATIVE_METAL_DIR" rev-parse HEAD)"
+          echo "NativeMetal HEAD=$head pinned=$EXPECTED_NM"
+          if [ "$head" != "$EXPECTED_NM" ]; then
+            echo "::error::NativeMetal HEAD does not match the pin"
+            exit 1
+          fi
+          for path in Cargo.toml schema/include objc/NativeAdrenoMetalV2 cpp/pm4-a740/src cpp/compiler-shim; do
+            [ -e "$NATIVE_METAL_DIR/$path" ] || { echo "::error::missing $path"; exit 1; }
+          done
+          python3 - <<'PY'
+          import os, pathlib
+          src = pathlib.Path(os.environ["NATIVE_METAL_DIR"])
+          mm = sorted((src / "objc/NativeAdrenoMetalV2").glob("*.mm"))
+          cpp = sorted((src / "cpp/pm4-a740/src").glob("*.cpp"))
+          assert (src / "objc/NativeAdrenoMetalV2/RustPacBoundary.c").is_file()
+          assert mm and cpp, (len(mm), len(cpp))
+          print(f"NativeMetal source OK: {len(mm)} .mm, {len(cpp)} .cpp")
+          PY
 
       - name: Prepare installation
         working-directory: UniXNU
