@@ -1,0 +1,326 @@
+name: sheng macOS 27.3 (manifest-pinned)
+
+# Manifest-driven build for Xiaomi Pad 6S Pro (sheng, SM8550, 16 GiB).
+# Every Git repository and submodule is pinned to an explicit commit in pins/repos.json.
+# Non-Git inputs are recorded there and checked where a digest is available; the IPSW is
+# identified by its exact Apple build and URL but has no pre-pinned SHA256.
+# A run either matches the Git pins or fails in "Verify pins" before compiling anything.
+# This first clean build intentionally does not restore Actions caches.
+
+on:
+  workflow_dispatch:
+    inputs:
+      root_storage:
+        description: Build the userdata root image (16.4 GiB, ~20 min extra)
+        type: boolean
+        default: true
+      strict_pins:
+        description: Fail if any checkout deviates from pins/repos.json
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-lab-manifest-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
+  UNIXNU_IPSW_JOBS: 16
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  GITHUB_TOKEN: ${{ github.token }}
+  UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
+  UNIXNU_LAB_PASSWORD: ${{ secrets.UNIXNU_LAB_PASSWORD }}
+  BUILD_DIR: UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos
+
+jobs:
+  images:
+    runs-on: macos-26
+    timeout-minutes: 360
+    steps:
+      - name: Check out device sources
+        uses: actions/checkout@v4
+        with:
+          path: device
+          submodules: recursive
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Restore pinned workspace
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+
+          pins = json.loads(Path('pins/repos.json').read_text())
+          failures = []
+
+          def run(cmd):
+              return subprocess.run(cmd, text=True, capture_output=True)
+
+          def present(path, sha):
+              if not (Path(path) / '.git').exists():
+                  return False
+              return run(['git', '-C', path, 'cat-file', '-e', sha + '^{commit}']).returncode == 0
+
+          def checkout(path, url, sha):
+              if sha == 'SELF':
+                  head = run(['git', '-C', path, 'rev-parse', 'HEAD']).stdout.strip()
+                  print(f'SELF {path} (device checkout, pinned by this run) {head[:12]}')
+                  return True
+              if not present(path, sha):
+                  Path(path).mkdir(parents=True, exist_ok=True)
+                  if not (Path(path) / '.git').exists():
+                      run(['git', '-C', path, 'init', '-q'])
+                      run(['git', '-C', path, 'remote', 'add', 'origin', url])
+                  else:
+                      run(['git', '-C', path, 'remote', 'set-url', 'origin', url])
+                  if run(['git', '-C', path, 'fetch', '-q', '--depth', '1', 'origin', sha]).returncode != 0:
+                      run(['git', '-C', path, 'fetch', '-q', 'origin'])
+              if run(['git', '-C', path, 'checkout', '-q', '--detach', sha]).returncode != 0:
+                  print(f'CHECKOUT FAILED {path} {sha}')
+                  return False
+              head = run(['git', '-C', path, 'rev-parse', 'HEAD']).stdout.strip()
+              ok = head == sha
+              print(f'{"OK  " if ok else "BAD "} {path} {head[:12]}')
+              return ok
+
+          for repo in pins['repositories']:
+              if not checkout(repo['checkout_path'], repo['repository'], repo['commit']):
+                  failures.append(repo['path'])
+
+          # UniXNU's own submodule tree (gitlinks == manifest, verified locally).
+          # UEFI submodules are initialized in the next dedicated step before pin verification.
+          if (Path('UniXNU') / '.gitmodules').exists():
+              p = run(['git', '-C', 'UniXNU', 'submodule', 'update', '--init', '--recursive',
+                       '--depth', '1', '--jobs', '8'])
+              if p.returncode != 0:
+                  print('submodule update failed in UniXNU:\n' + p.stderr[-3000:])
+                  failures.append('UniXNU (submodules)')
+
+          mu = pins['untracked_inputs']['mu_basecore']
+          if not checkout(mu['checkout_path'], mu['repository'], mu['commit']):
+              failures.append(mu['checkout_path'])
+          if not (Path(mu['checkout_path']) / 'BaseTools').is_dir():
+              failures.append(mu['checkout_path'] + ' (no BaseTools)')
+
+          if failures:
+              print('FAILED:', failures)
+              sys.exit(1)
+          print('workspace restored')
+          PY
+
+      - name: Initialize pinned UEFI submodules
+        run: |
+          git -C uefi-sheng submodule update --init --recursive --jobs 8
+          git -C uefi-sheng submodule status --recursive
+
+      - name: Verify pins
+        if: ${{ inputs.strict_pins }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+
+          pins = json.loads(Path('pins/repos.json').read_text())
+          bad = []
+
+          def head(path):
+              p = subprocess.run(['git', '-C', path, 'rev-parse', 'HEAD'], text=True, capture_output=True)
+              return p.stdout.strip() if p.returncode == 0 else 'MISSING'
+
+          def check(path, want, kind):
+              if want == 'SELF':
+                  got = head(path)
+                  print(f'SELF {path:46s} {got[:12]}  (this run\'s checkout)')
+                  return
+              got = head(path)
+              if got != want:
+                  bad.append(f'{kind:10s} {path:46s} got {got[:12]} want {want[:12]}')
+              else:
+                  print(f'OK   {path:46s} {got[:12]}')
+
+          for r in pins['repositories']:
+              check(r['checkout_path'], r['commit'], r['kind'])
+          for s in pins['submodules']:
+              check(s['checkout_path'], s['commit'], 'submodule')
+          for g in pins['extra_gitlinks']:
+              if g['used_by_build']:
+                  check(g['checkout_path'], g['commit'], 'gitlink')
+          mu = pins['untracked_inputs']['mu_basecore']
+          check(mu['checkout_path'], mu['commit'], 'edk2')
+
+          if bad:
+              print('\nPIN VIOLATIONS')
+              print('\n'.join(bad))
+              sys.exit(1)
+          print(f'\nall pins match ({len(pins["repositories"])} repositories + '
+                f'{len(pins["submodules"])} manifest submodules + '
+                f'{sum(1 for g in pins["extra_gitlinks"] if g["used_by_build"])} gitlinks + edk2)')
+          PY
+
+      - name: Refresh pinned translator checkout
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, shutil, subprocess
+          from pathlib import Path
+          core = Path('UniXNU')
+          pin = json.loads((core / 'scripts/data/gpu-metal-vulkan-inputs.json').read_text())['translator']['commit']
+          source = core / 'out/sheng/macos-27.3-26C5035r/sheng_macos/tree/.cache/gpu-reference/metal2vulkan'
+          signature = hashlib.sha256(
+              (pin + '\n').encode()
+              + (core / 'scripts/build-adreno-metal-bridge.py').read_bytes()
+              + b''.join(p.read_bytes() for p in sorted((core / 'drivers/AdrenoMetal/bridge/patches').glob('*.patch')))
+          ).hexdigest()
+          stamp = source.with_name('unixnu-translator-patch.sha256')
+          if source.exists():
+              actual = subprocess.check_output(['git', '-C', str(source), 'rev-parse', 'HEAD'], text=True).strip()
+              if actual != pin or not stamp.exists() or stamp.read_text().strip() != signature:
+                  shutil.rmtree(source)
+          stamp.parent.mkdir(parents=True, exist_ok=True)
+          stamp.write_text(signature + '\n')
+          PY
+
+      - name: Install build tools
+        run: |
+          brew install dtc llvm lld llvm@22 lld@22 cmake mtools ninja glslang shaderc \
+            spirv-tools bison pkgconf rustup unifdef openssl@3 zstd blacktop/tap/ipsw
+          {
+            echo "$HOME/.cargo/bin"
+            echo "/opt/homebrew/opt/bison/bin"
+          } >> "$GITHUB_PATH"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          toolchain = Path('uefi-toolchain').resolve()
+          toolchain.mkdir(exist_ok=True)
+          for name in ('clang', 'llvm-lib', 'llvm-rc', 'lld-link'):
+              package = 'lld@22' if name == 'lld-link' else 'llvm@22'
+              (toolchain / name).symlink_to(Path('/opt/homebrew/opt') / package / 'bin' / name)
+          with Path(os.environ['GITHUB_ENV']).open('a') as out:
+              out.write('CLANG_BIN=' + str(toolchain) + '/\n')
+          PY
+          rustup toolchain install 1.98.0 --profile minimal --component rust-src
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Prepare installation
+        working-directory: UniXNU
+        run: |
+          ./unixnu defconfig sheng_macos_defconfig -D ../device --os macos-27
+          ./unixnu fetch --os macos-27
+          if [ '${{ inputs.root_storage }}' = true ]; then
+            python3 ../device/scripts/prepare-macos-install.py
+          else
+            python3 ../device/scripts/prepare-macos-install.py --reuse-policies
+          fi
+
+      - name: Build images
+        id: build-images
+        working-directory: device
+        run: scripts/package.sh --os macos-27 --uefi ../uefi-sheng
+
+      - name: Build root storage
+        if: inputs.root_storage
+        working-directory: UniXNU
+        run: |
+          python3 - <<'PY'
+          import subprocess, sys
+          sys.path.insert(0, 'scripts')
+          from unixnu.cli import parser
+          from unixnu.config import Context
+          ctx = Context(parser().parse_args(['build', 'userdata', '-D', '../device', '--os', 'macos-27']))
+          objects = []
+          for window in ctx.board['userdata']['windows']:
+              name = window['name']
+              objects += ['--object', f'{name}.vroot={ctx.tree}/build/verified-root-{name}/hashes.bin']
+          subprocess.run(['./unixnu', 'build', 'userdata', '--os', 'macos-27', *objects], check=True)
+          PY
+
+      - name: Provenance
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          target = Path('UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos')
+          pins = json.loads(Path('pins/repos.json').read_text())
+
+          def head(path):
+              p = subprocess.run(['git', '-C', path, 'rev-parse', 'HEAD'], text=True, capture_output=True)
+              return p.stdout.strip() if p.returncode == 0 else 'MISSING'
+
+          def sha256(path):
+              h = hashlib.sha256()
+              with open(path, 'rb') as f:
+                  for chunk in iter(lambda: f.read(1 << 20), b''):
+                      h.update(chunk)
+              return h.hexdigest()
+
+          record = {
+              'workflow': os.environ.get('GITHUB_WORKFLOW'),
+              'run_id': os.environ.get('GITHUB_RUN_ID'),
+              'run_attempt': os.environ.get('GITHUB_RUN_ATTEMPT'),
+              'commit': os.environ.get('GITHUB_SHA'),
+              'pins_generated_from': pins['generated_from'],
+              'target': pins['target'],
+              'checkouts': {r['path']: head(r['checkout_path']) for r in pins['repositories']},
+              'gitlinks': {g['path']: head(g['checkout_path']) for g in pins['extra_gitlinks'] if g['used_by_build']},
+              'edk2': head(pins['untracked_inputs']['mu_basecore']['checkout_path']),
+              'artifacts': {},
+          }
+          manifest_path = target / 'package.manifest.json'
+          record['package_manifest'] = json.loads(manifest_path.read_text()) if manifest_path.is_file() else {}
+          for rel in ('boot/boot.img', 'payload/payload.img', 'kernel/kernel.macho',
+                      'runtime/data.dbr', 'userdata/userdata-root.img', 'package.manifest.json'):
+              p = target / rel
+              if p.is_file():
+                  record['artifacts'][rel] = {'bytes': p.stat().st_size, 'sha256': sha256(p)}
+          Path('provenance.json').write_text(json.dumps(record, indent=2) + '\n')
+          print(json.dumps(record['artifacts'], indent=2))
+          PY
+
+      - name: Stage device artifacts
+        env:
+          BUILD_ROOT_STORAGE: ${{ inputs.root_storage }}
+        run: |
+          mkdir -p artifacts
+          target="UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos"
+          cp "$target/boot/boot.img" "$target/payload/payload.img" \
+             "$target/kernel/kernel.macho" "$target/package.manifest.json" artifacts/
+          cp "$target/runtime/data.dbr" artifacts/
+          cp provenance.json artifacts/
+          cp pins/repos.json artifacts/pins.json
+          if [ -f "$target/tree/build/prime-list.txt" ]; then
+            cp "$target/tree/build/prime-list.txt" "$target/tree/build/prime-list.json" artifacts/
+          fi
+          if [ "$BUILD_ROOT_STORAGE" = true ]; then
+            cp "$target/userdata/userdata-root.json" artifacts/
+            zstd -T0 -3 --sparse "$target/userdata/userdata-root.img" -o artifacts/userdata-root.img.zst
+          fi
+          ( cd artifacts && shasum -a 256 * > SHA256SUMS.txt )
+          cat artifacts/SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sheng-macos-27-pinned
+          path: artifacts/
+          compression-level: 0
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-logs
+          path: |
+            UniXNU/out/sheng/*/*/logs/*.log
+            UniXNU/out/sheng/*/*/tree/build/adreno-metal-bridge/build-*.log
+            UniXNU/out/sheng/*/*/tree/build/prime-list.*
+            UniXNU/out/sheng/*/*/tree/build/sheng-source-storage/*.log
+            UniXNU/out/sheng/*/*/tree/build/sheng-source-storage/*.command.json
+          retention-days: 7
