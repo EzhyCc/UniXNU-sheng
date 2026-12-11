@@ -209,6 +209,21 @@ jobs:
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
+      - name: Seed exact locked FreeBSD source
+        run: |
+          set -euo pipefail
+          repo="device/drivers/Ath12kWifi/deps/freebsd"
+          mkdir -p "$repo"
+          git -C "$repo" init -q
+          git -C "$repo" remote add origin https://github.com/freebsd/freebsd-src.git
+          git -C "$repo" sparse-checkout init --cone
+          git -C "$repo" sparse-checkout set sys/compat/linuxkpi sys/net80211 sys/sys
+          git -C "$repo" fetch --no-tags --depth=1 origin 95719d8a895bf8170851e9844d9b4092b1d2b6fe
+          git -C "$repo" checkout --detach FETCH_HEAD
+          actual="$(git -C "$repo" rev-parse HEAD)"
+          test "$actual" = "95719d8a895bf8170851e9844d9b4092b1d2b6fe"
+          echo "Seeded FreeBSD source at $actual"
+
       - name: Prepare installation
         working-directory: UniXNU
         run: |
