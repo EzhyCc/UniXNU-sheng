@@ -142,6 +142,19 @@ jobs:
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/.cache/xnu-work
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/.cache/fakeroot
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/xnu
+      - name: Pre-seed Ath12kWifi FreeBSD sources
+        run: |
+          set -euo pipefail
+          d=device/drivers/Ath12kWifi/deps/freebsd
+          mkdir -p "$d"
+          if [ ! -d "$d/.git" ]; then git -C "$d" init -q; fi
+          git -C "$d" remote remove origin 2>/dev/null || true
+          git -C "$d" remote add origin https://github.com/freebsd/freebsd-src.git
+          git -C "$d" fetch -q --depth 1 origin 95719d8a895bf8170851e9844d9b4092b1d2b6fe
+          git -C "$d" checkout -q --force FETCH_HEAD
+          git -C "$d" sparse-checkout init --cone
+          git -C "$d" sparse-checkout set sys
+          echo "freebsd deps at $(git -C "$d" rev-parse HEAD)"
       - name: Prepare installation
         working-directory: UniXNU
         run: |
@@ -152,19 +165,6 @@ jobs:
           else
             python3 ../device/scripts/prepare-macos-install.py --reuse-policies
           fi
-      - name: Pre-seed Ath12kWifi FreeBSD sources
-        run: |
-          set -euo pipefail
-          d=device/drivers/Ath12kWifi/deps/freebsd
-          if [ ! -d "$d/.git" ]; then
-            mkdir -p "$d"
-            git -C "$d" init -q
-            git -C "$d" remote add origin https://github.com/freebsd/freebsd-src.git
-            git -C "$d" fetch -q --depth 1 origin 95719d8a895bf8170851e9844d9b4092b1d2b6fe
-            git -C "$d" checkout -q FETCH_HEAD
-            git -C "$d" sparse-checkout init --cone
-            git -C "$d" sparse-checkout set sys
-          fi    
       - name: Build images
         id: build-images
         working-directory: device
