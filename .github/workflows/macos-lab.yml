@@ -44,6 +44,7 @@ jobs:
       GITHUB_TOKEN: ${{ github.token }}
       UNIXNU_UNIQUE_CHIP_ID: ${{ secrets.UNIXNU_UNIQUE_CHIP_ID }}
       UNIXNU_LAB_PASSWORD: ${{ secrets.UNIXNU_LAB_PASSWORD }}
+      NATIVE_METAL_DIR: ${{ github.workspace }}/NativeMetal
     steps:
       - name: Check out device sources
         uses: actions/checkout@v4
@@ -64,6 +65,13 @@ jobs:
           ref: 8156d2e54a9f57818dc8b415a1a7dc28ad9ba4be
           path: uefi-sheng
           submodules: false
+      - name: Check out NativeMetal sources
+        uses: actions/checkout@v4
+        with:
+          repository: zus12873/NativeMetal
+          ref: huanmeng/main
+          path: NativeMetal
+          submodules: recursive
       - uses: actions/setup-python@v5
         with:
           python-version: '3.14'
