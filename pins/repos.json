@@ -1,0 +1,369 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11T18:54:40.922763+00:00",
+  "generated_from": "manifest/repos-sync.json @ 0a1655c8c8f75a30eb663d61e467e2e980d91e71",
+  "target": {
+    "device": "Xiaomi Pad 6S Pro (sheng, SM8550)",
+    "ram": "16 GiB",
+    "storage": "1 TB",
+    "os": "macOS 27.3 (26C5035r)",
+    "profile": "macos-27.3-26C5035r"
+  },
+  "workspace_layout": {
+    "device": ".",
+    "UniXNU": "UniXNU",
+    "uefi-sheng": "uefi-sheng",
+    "NativeMetal": "NativeMetal"
+  },
+  "repositories": [
+    {
+      "path": "UniXNU",
+      "checkout_path": "UniXNU",
+      "repository": "https://github.com/zus12873/UniXNU.git",
+      "upstream": "https://github.com/UniXNU/UniXNU.git",
+      "commit": "77b6ba9f91412f4956ebbbb089c567cbd88dbff8",
+      "kind": "top_level",
+      "submodules": true
+    },
+    {
+      "path": "UniXNU-sheng",
+      "checkout_path": "device",
+      "repository": "https://github.com/zus12873/UniXNU-sheng.git",
+      "upstream": "https://github.com/UniXNU/UniXNU-sheng.git",
+      "commit": "SELF",
+      "kind": "top_level",
+      "submodules": false
+    },
+    {
+      "path": "UniXNU-sm8550-common",
+      "checkout_path": "UniXNU-sm8550-common",
+      "repository": "https://github.com/zus12873/UniXNU-sm8550-common.git",
+      "upstream": "https://github.com/UniXNU/UniXNU-sm8550-common.git",
+      "commit": "2dc650ca76ae38715cd0712e60a44b14fe251745",
+      "kind": "top_level",
+      "submodules": false
+    },
+    {
+      "path": "uefi-sheng",
+      "checkout_path": "uefi-sheng",
+      "repository": "https://github.com/zus12873/uefi-sheng.git",
+      "upstream": "https://github.com/UniXNU/uefi-sheng.git",
+      "commit": "1f116c586fddd35162da7ecb3cf391cdc64bc436",
+      "kind": "top_level",
+      "submodules": false
+    },
+    {
+      "path": "NativeMetal",
+      "checkout_path": "NativeMetal",
+      "repository": "https://github.com/zus12873/NativeMetal.git",
+      "upstream": "https://github.com/UniXNU/NativeMetal.git",
+      "commit": "8a563a882c5ce6e5c9dd337d7d55296d0350c248",
+      "kind": "top_level",
+      "submodules": false
+    }
+  ],
+  "submodules": [
+    {
+      "path": "UniXNU/drivers/Adreno740",
+      "checkout_path": "UniXNU/drivers/Adreno740",
+      "repository": "https://github.com/zus12873/Adreno740.git",
+      "commit": "2e7fcc383656049f3fba99371206393086a88730"
+    },
+    {
+      "path": "UniXNU/drivers/AdrenoMetal",
+      "checkout_path": "UniXNU/drivers/AdrenoMetal",
+      "repository": "https://github.com/zus12873/AdrenoMetal.git",
+      "commit": "aa461d29ba9a619cd7c58fca9f54c0e89569c6b8"
+    },
+    {
+      "path": "UniXNU/drivers/AppleKeyStoreState",
+      "checkout_path": "UniXNU/drivers/AppleKeyStoreState",
+      "repository": "https://github.com/zus12873/AppleKeyStoreState.git",
+      "commit": "9de5dbd032c8bf4abe178c0c2732e0b5345f9258"
+    },
+    {
+      "path": "UniXNU/drivers/ArmCpu",
+      "checkout_path": "UniXNU/drivers/ArmCpu",
+      "repository": "https://github.com/zus12873/ArmCpu.git",
+      "commit": "d5d84ebd435e62fddaae09e65eaad27fdb8df451"
+    },
+    {
+      "path": "UniXNU/drivers/DarwinBoot",
+      "checkout_path": "UniXNU/drivers/DarwinBoot",
+      "repository": "https://github.com/zus12873/DarwinBoot.git",
+      "commit": "2f804f726e42c5d04030dafb6bb5cc8e07979daf"
+    },
+    {
+      "path": "UniXNU/drivers/GopFramebuffer",
+      "checkout_path": "UniXNU/drivers/GopFramebuffer",
+      "repository": "https://github.com/zus12873/GopFramebuffer.git",
+      "commit": "530edd8ab21add281e624b60c148b7941405f82b"
+    },
+    {
+      "path": "UniXNU/drivers/SoftwareAES",
+      "checkout_path": "UniXNU/drivers/SoftwareAES",
+      "repository": "https://github.com/zus12873/SoftwareAES.git",
+      "commit": "94767e2cc32b2f4eebae20c83e003b556bd04cf6"
+    },
+    {
+      "path": "UniXNU/kits/XnuPrelink",
+      "checkout_path": "UniXNU/kits/XnuPrelink",
+      "repository": "https://github.com/zus12873/XnuPrelink.git",
+      "commit": "cece654a0d2eb258acd6ec0d221ff0ccf7a47b64"
+    },
+    {
+      "path": "UniXNU-sheng/drivers/Ath12kWifi",
+      "checkout_path": "device/drivers/Ath12kWifi",
+      "repository": "https://github.com/zus12873/Ath12kWifi.git",
+      "commit": "9f32a5e3ea0f67072be63605d5d1c45edfe0416e"
+    },
+    {
+      "path": "UniXNU-sheng/drivers/QcaBluetooth",
+      "checkout_path": "device/drivers/QcaBluetooth",
+      "repository": "https://github.com/zus12873/QcaBluetooth.git",
+      "commit": "34db3aed7a73ccc3834c2b5b413c2ad053065487"
+    },
+    {
+      "path": "UniXNU-sheng/drivers/ShengHidInput",
+      "checkout_path": "device/drivers/ShengHidInput",
+      "repository": "https://github.com/zus12873/ShengHidInput.git",
+      "commit": "06d783cfaeb5a2020423fe55038ab51aec813229"
+    },
+    {
+      "path": "UniXNU-sheng/drivers/ShengNovatekTouch",
+      "checkout_path": "device/drivers/ShengNovatekTouch",
+      "repository": "https://github.com/zus12873/ShengNovatekTouch.git",
+      "commit": "c5987b839cee3317afe277fbbc72717b0d28bd93"
+    },
+    {
+      "path": "UniXNU-sheng/drivers/ShengUfs",
+      "checkout_path": "device/drivers/ShengUfs",
+      "repository": "https://github.com/zus12873/ShengUfs.git",
+      "commit": "da1a072a0a17960b2c30723edfe952dbec1a5ff8"
+    }
+  ],
+  "extra_gitlinks": [
+    {
+      "path": "UniXNU/drivers/ArmDTPlatform",
+      "url": "https://github.com/UniXNU/ArmDTPlatform.git",
+      "commit": "e8bd8d5de395c6cbc00d762c1bef57dbd15a448d",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/drivers/ArmDTPlatform"
+    },
+    {
+      "path": "UniXNU/drivers/ArmVirtPlatform",
+      "url": "https://github.com/UniXNU/ArmVirtPlatform.git",
+      "commit": "d1423a8bceac4be0478a93d9173587111c040084",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/drivers/ArmVirtPlatform"
+    },
+    {
+      "path": "UniXNU/drivers/QcomBaseband",
+      "url": "https://github.com/UniXNU/QcomBaseband.git",
+      "commit": "dd0199cf3300764ed52b23f4a47761f91fab21a2",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/drivers/QcomBaseband"
+    },
+    {
+      "path": "UniXNU/drivers/QcomGeniSpi",
+      "url": "https://github.com/UniXNU/QcomGeniSpi.git",
+      "commit": "eac47baefe6a5d2368a70351e6ad1b6361bedbe2",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/drivers/QcomGeniSpi"
+    },
+    {
+      "path": "UniXNU/drivers/RamBlock",
+      "url": "https://github.com/UniXNU/RamBlock.git",
+      "commit": "00a6e5dd6bb1709e817e13daec7986308cfb6d0f",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/drivers/RamBlock"
+    },
+    {
+      "path": "UniXNU/drivers/VirtioMmioBlock",
+      "url": "https://github.com/UniXNU/VirtioMmioBlock.git",
+      "commit": "4e1013eb8c45077b57f8d38d61b389fe899ea1c3",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/drivers/VirtioMmioBlock"
+    },
+    {
+      "path": "UniXNU/drivers/VirtioMmioConsole",
+      "url": "https://github.com/UniXNU/VirtioMmioConsole.git",
+      "commit": "70253216890b2afcaa6333948726f896f84fc757",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/drivers/VirtioMmioConsole"
+    },
+    {
+      "path": "UniXNU/kits/AdrenoFirmware",
+      "url": "https://github.com/UniXNU/AdrenoFirmware.git",
+      "commit": "20ad3d7aca14bd46aecab6335c780f5413fa054b",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/kits/AdrenoFirmware"
+    },
+    {
+      "path": "UniXNU/kits/AdrenoPM4",
+      "url": "https://github.com/UniXNU/AdrenoPM4.git",
+      "commit": "282606b528b2595bc4274ea7490b62b323f35a5f",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/kits/AdrenoPM4"
+    },
+    {
+      "path": "UniXNU/kits/AirNir",
+      "url": "https://github.com/UniXNU/AirNir.git",
+      "commit": "b356371a74cd158c2902f4886f373ebb0f833a36",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/kits/AirNir"
+    },
+    {
+      "path": "UniXNU/kits/ArmSmmu4K",
+      "url": "https://github.com/UniXNU/ArmSmmu4K.git",
+      "commit": "83969cd874503e65997ff7639f7dcf3d0a92cd17",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/kits/ArmSmmu4K"
+    },
+    {
+      "path": "UniXNU/kits/VerifiedRoot",
+      "url": "https://github.com/UniXNU/VerifiedRoot.git",
+      "commit": "974f043d0c71ba2e60331483a41c6c6d35274ee3",
+      "used_by_build": true,
+      "checkout_path": "UniXNU/kits/VerifiedRoot"
+    },
+    {
+      "path": "UniXNU-sheng/drivers/QcomDwc3",
+      "url": "https://github.com/UniXNU/QcomDwc3.git",
+      "commit": "d4e96f322ed9cbf32845d08db6da24e09bb77ca8",
+      "used_by_build": true,
+      "checkout_path": "device/drivers/QcomDwc3"
+    },
+    {
+      "path": "UniXNU-sheng/drivers/ShengPreflight",
+      "url": "https://github.com/UniXNU/ShengPreflight.git",
+      "commit": "9cfc8d2c8d77f2008ba228fa6eff83d2c7ab7fd2",
+      "used_by_build": true,
+      "checkout_path": "device/drivers/ShengPreflight"
+    },
+    {
+      "path": "uefi-sheng/Binaries",
+      "url": "https://github.com/Project-Silicium/Device-Binaries.git",
+      "commit": "a1501e0c2e642d6ac0d8f52c85af2a67b75a7799",
+      "used_by_build": true,
+      "checkout_path": "uefi-sheng/Binaries"
+    },
+    {
+      "path": "uefi-sheng/Common/Mu",
+      "url": "https://github.com/microsoft/mu_plus.git",
+      "commit": "b8d46c71610318e36a661819e1e3c0b8bdda413a",
+      "used_by_build": true,
+      "checkout_path": "uefi-sheng/Common/Mu"
+    },
+    {
+      "path": "uefi-sheng/Common/Mu_OEM_Sample",
+      "url": "https://github.com/microsoft/mu_oem_sample.git",
+      "commit": "b70b4b7bb02c43bf9db2172dfb3ed0457e2361d6",
+      "used_by_build": true,
+      "checkout_path": "uefi-sheng/Common/Mu_OEM_Sample"
+    },
+    {
+      "path": "uefi-sheng/Mu_Basecore",
+      "url": "https://github.com/microsoft/mu_basecore.git",
+      "commit": "cfb93724a06ff86ff5ba971413368a7809ee42a5",
+      "used_by_build": false,
+      "checkout_path": "uefi-sheng/Mu_Basecore"
+    },
+    {
+      "path": "uefi-sheng/Silicium-ACPI",
+      "url": "https://github.com/Project-Silicium/Silicium-ACPI.git",
+      "commit": "2d465ad77c25de908f0ec7bdfcb57f865b61233c",
+      "used_by_build": true,
+      "checkout_path": "uefi-sheng/Silicium-ACPI"
+    },
+    {
+      "path": "uefi-sheng/Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl",
+      "url": "https://github.com/openssl/openssl.git",
+      "commit": "67b5686b4419b4cb8caa502711c41815f5279751",
+      "used_by_build": true,
+      "checkout_path": "uefi-sheng/Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl"
+    }
+  ],
+  "untracked_inputs": {
+    "mu_basecore": {
+      "repository": "https://github.com/microsoft/mu_basecore.git",
+      "tag": "v2026080000.0.14",
+      "commit": "b07d7a94e47db621c33f33cbc2ba86119b1c55e1",
+      "checkout_path": "UniXNU/package/Mu_Basecore",
+      "note": "package/build.sh defaults to $ROOT/Mu_Basecore inside UniXNU; the CI must place it there"
+    },
+    "ipsw": {
+      "url": "https://updates.cdn-apple.com/2026FallSeed/53df7654-4865-4259-8dae-30177b76f104/UniversalMac_27.3_26C5035r_Restore.ipsw",
+      "build": "26C5035r",
+      "members": [
+        "KernelCache",
+        "DeviceTree",
+        "StaticTrustCache",
+        "Cryptex1,SystemTrustCache",
+        "Cryptex1,AppTrustCache"
+      ],
+      "note": "downloaded by `unixnu fetch`; no sha256 is pinned in the profile"
+    },
+    "sheng_firmware": {
+      "url": "https://bkt-sgp-miui-ota-update-alisgp.oss-ap-southeast-1.aliyuncs.com/OS3.0.305.0.WNXMIXM/sheng_global_images_OS3.0.305.0.WNXMIXM_20260914.0000.00_16.0_global_31450b6677.tgz",
+      "sha256": "c6259e1c8dd89b5b16d086cbdda5d21083c2ca445dd4cde4c8917139f490c7ed",
+      "md5": "31450b6677d9e46edc4937c3f797c51d",
+      "bytes": 7609308281,
+      "note": "board.toml [firmware.image]; preflight downloads, extracts and deletes it"
+    },
+    "gpu_feeds": {
+      "nvidia": {
+        "repository": "https://github.com/nullmoth/nvidia-macos-driver",
+        "commit": "637282334617d27bccf8aa2448497c0f19465dc8",
+        "clone": "depth 1, blob filter, checked out source",
+        "files": {
+          "README.md": "4807e510582c3682911c7ca87970fbf27e78403bc8db7624aeeba4d40fd8c43f",
+          "docs/HOW-IT-WORKS.md": "f44127a1bb3cfa8de3e5a16e635d74c1a1c4833bf1161e434b2cd4fc58055a84",
+          "nvk/nvk-macos.patch": "682ce895af8dc1aa258ed219612ef72206d69fd0eb3a8c81da4a615be53c44d3"
+        }
+      },
+      "translator": {
+        "repository": "https://github.com/UniXNU/metal2vulkan",
+        "commit": "87a869f7fc4b73265d4812c40d8cccb6a83c7b17",
+        "branch": "development",
+        "clone": "depth 1, blob filter, checked out source",
+        "files": {
+          "README.md": "3a55bba6073a8e4f04aae8f9d5af3c0b6d52ca424c44614c63bd969fc411ca37",
+          "Cargo.toml": "090d2566d14917532391d8b3c614825d4a38b4b8f86ec7bd0877072faadfccbd",
+          "crates/metal2vulkan-runtime/Cargo.toml": "1c7c553501e6db8a1ce26c965b33423a1719aedd377a10b108b5a6f1d852bd6e",
+          "crates/metal2vulkan-runtime/src/lib.rs": "7564a30f402dad0ea3592459d653e41ab929d5c5f33348b0e1d2a89a1d99ef62",
+          "crates/metal2vulkan-runtime/src/device.rs": "9c798e192934999942023cdf4bd3cd8eaead9418fb7b0069ec74de98691c1af2",
+          "crates/metal2vulkan-runtime/src/counters.rs": "ba8b7f556989bfe017f77649edb8dc9b19d5db727cd646f9f522f6ab578fd513"
+        }
+      },
+      "mesa": {
+        "repository": "https://gitlab.freedesktop.org/mesa/mesa",
+        "commit": "c823a83e8f373a5c36c2b9ed1d7dc98a4f3360ee",
+        "clone": "depth 1, blob filter, checked out source",
+        "files": {
+          "src/freedreno/vulkan/tu_knl.h": "0e335c276b47e9e4a986aa7498639b7ccd8cf0336e6b3ef8f9255714f69b27fa",
+          "src/freedreno/vulkan/tu_knl.cc": "afeae5ae0754a57ce03e7b04dbdbe9f821b8b336fd110f6053867d7a21cc0413",
+          "src/freedreno/vulkan/tu_knl_drm_msm.cc": "885497a1273631232e214ff7932b39175521a7cabec46c743802eb4082655070",
+          "src/freedreno/vulkan/meson.build": "ced86594f7710606aa568e75cc948ec3b7f40623c90be058cb1dfc53becb35f4"
+        }
+      },
+      "turnip_packaging": {
+        "repository": "https://github.com/The412Banner/Banners-Turnip",
+        "commit": "cb840f547d4866d9a1a2cb04258da0e16a19e84d",
+        "clone": "depth 1, blob filter, checked out source",
+        "files": {
+          "README.md": "1a2a1d9e4810645ba7f1f62670d1d6ccd36067a12f3fc22e221fc114c8561eb3",
+          "patches/8g2_oneui.py": "e76968f95a27a303f9d6eb000d579345845d36e2ad7c1483100da6bd7a78371e"
+        }
+      },
+      "board_linux": {
+        "repository": "https://github.com/ianchb/sm8550-mainline",
+        "commit": "42f3b40c702abbc37c3a04c95af008cd283aeaf3",
+        "source_manifest": "docs/adreno-inputs.json",
+        "scope": "Existing hash-pinned GPU/IOMMU inputs; no full Linux build"
+      },
+      "target_air_inventory_sha256": "fdf5948f740aefbb78b8dae299315027c4164efadcf54f91bed283ec596b0e97",
+      "hardware_observations_added": false
+    }
+  }
+}
