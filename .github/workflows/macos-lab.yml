@@ -89,6 +89,7 @@ jobs:
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/m2v-target
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/mesa-tu-macos27
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/runtime/data.dbr
+            UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/mesa-tu-macos27.cross
             device/drivers/Ath12kWifi/deps
             device/.cache/firmware
       - name: Refresh pinned translator checkout
@@ -173,6 +174,16 @@ jobs:
           else
             python3 ../device/scripts/prepare-macos-install.py --reuse-policies
           fi
+      - name: Refresh mesa cross file
+        run: |
+          set -euo pipefail
+          T=UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree
+          if [ -d "$T" ]; then
+            python3 "$T/scripts/build-turnip-darwin.py" --target macos27 --configure-only || {
+              echo "configure-only failed; resetting stale mesa dirs"
+              rm -rf "$T/.cache/mesa-work" "$T/build/mesa-tu-macos27"
+            }
+          fi
       - name: Build images
         id: build-images
         working-directory: device
@@ -247,6 +258,7 @@ jobs:
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/m2v-target
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/mesa-tu-macos27
             UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/runtime/data.dbr
+            UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos/tree/build/mesa-tu-macos27.cross
             device/drivers/Ath12kWifi/deps
             device/.cache/firmware
       - name: Save kernel compile records
