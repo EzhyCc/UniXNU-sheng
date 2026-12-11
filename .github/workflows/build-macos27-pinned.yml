@@ -57,7 +57,7 @@ jobs:
           import json, subprocess, sys
           from pathlib import Path
 
-          pins = json.loads(Path('pins/repos.json').read_text())
+          pins = json.loads(Path('device/pins/repos.json').read_text())
           failures = []
 
           def run(cmd):
@@ -127,7 +127,7 @@ jobs:
           import json, subprocess, sys
           from pathlib import Path
 
-          pins = json.loads(Path('pins/repos.json').read_text())
+          pins = json.loads(Path('device/pins/repos.json').read_text())
           bad = []
 
           def head(path):
@@ -249,7 +249,7 @@ jobs:
           import hashlib, json, os, subprocess
           from pathlib import Path
           target = Path('UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos')
-          pins = json.loads(Path('pins/repos.json').read_text())
+          pins = json.loads(Path('device/pins/repos.json').read_text())
 
           def head(path):
               p = subprocess.run(['git', '-C', path, 'rev-parse', 'HEAD'], text=True, capture_output=True)
@@ -295,7 +295,7 @@ jobs:
              "$target/kernel/kernel.macho" "$target/package.manifest.json" artifacts/
           cp "$target/runtime/data.dbr" artifacts/
           cp provenance.json artifacts/
-          cp pins/repos.json artifacts/pins.json
+          cp device/pins/repos.json artifacts/pins.json
           if [ -f "$target/tree/build/prime-list.txt" ]; then
             cp "$target/tree/build/prime-list.txt" "$target/tree/build/prime-list.json" artifacts/
           fi
