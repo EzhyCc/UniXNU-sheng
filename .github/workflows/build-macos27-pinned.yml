@@ -227,8 +227,6 @@ jobs:
           echo "Seeded FreeBSD source at $actual"
 
       - name: Verify NativeMetal source
-        env:
-          EXPECTED_NM: 8a563a882c5ce6e5c9dd337d7d55296d0350c248
         run: |
           set -euo pipefail
           expected="$GITHUB_WORKSPACE/NativeMetal"
@@ -242,6 +240,10 @@ jobs:
             echo "::error::NATIVE_METAL_DIR does not point to the workspace NativeMetal checkout"
             exit 1
           fi
+          # derive the expected commit from the pin file: hardcoding it once made this
+          # check disagree with pins/repos.json and kill an otherwise valid build
+          EXPECTED_NM="$(python3 -c 'import json;d=json.load(open("device/pins/repos.json"));print([r["commit"] for r in d["repositories"] if r["path"]=="NativeMetal"][0])')"
+          echo "pinned NativeMetal = $EXPECTED_NM"
           head="$(git -C "$NATIVE_METAL_DIR" rev-parse HEAD)"
           echo "NativeMetal HEAD=$head pinned=$EXPECTED_NM"
           if [ "$head" != "$EXPECTED_NM" ]; then
