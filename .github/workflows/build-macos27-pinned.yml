@@ -381,6 +381,9 @@ jobs:
           ksz, rsz = struct.unpack("<2I", b[8:16])
           print(f"kernel={ksz:,} ramdisk={rsz:,}")
           PY
+          # the earlier checksum run predates this file, so rewrite the list to cover it
+          ( cd artifacts && shasum -a 256 * > SHA256SUMS.txt )
+          cat artifacts/SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v4
         with:
