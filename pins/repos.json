@@ -55,9 +55,9 @@
     {
       "path": "NativeMetal",
       "checkout_path": "NativeMetal",
-      "repository": "https://github.com/zus12873/NativeMetal.git",
+      "repository": "https://github.com/EzhyCc/NativeMetal.git",
       "upstream": "https://github.com/UniXNU/NativeMetal.git",
-      "commit": "8a563a882c5ce6e5c9dd337d7d55296d0350c248",
+      "commit": "2ae6aa5066500b1314a512da13d082f3b1836bac",
       "kind": "top_level",
       "submodules": false
     }
