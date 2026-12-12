@@ -90,7 +90,8 @@
     {
       "path": "UniXNU/drivers/DarwinBoot",
       "checkout_path": "UniXNU/drivers/DarwinBoot",
-      "commit": "2f804f726e42c5d04030dafb6bb5cc8e07979daf"
+      "commit": "2f804f726e42c5d04030dafb6bb5cc8e07979daf",
+      "repository": "https://github.com/zus12873/DarwinBoot.git"
     },
     {
       "path": "UniXNU/drivers/GopFramebuffer",
@@ -125,7 +126,8 @@
     {
       "path": "UniXNU-sheng/drivers/ShengHidInput",
       "checkout_path": "device/drivers/ShengHidInput",
-      "commit": "06d783cfaeb5a2020423fe55038ab51aec813229"
+      "commit": "06d783cfaeb5a2020423fe55038ab51aec813229",
+      "repository": "https://github.com/zus12873/ShengHidInput.git"
     },
     {
       "path": "UniXNU-sheng/drivers/ShengNovatekTouch",
