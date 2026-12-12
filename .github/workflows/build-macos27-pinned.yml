@@ -360,6 +360,28 @@ jobs:
           ( cd artifacts && shasum -a 256 * > SHA256SUMS.txt )
           cat artifacts/SHA256SUMS.txt
 
+      - name: Repack boot image for first-boot Data reset
+        run: |
+          set -euo pipefail
+          target=UniXNU/out/sheng/macos-27.3-26C5035r/sheng_macos
+          src="$target/boot/boot.img"
+          if [ ! -f "$src" ]; then
+            echo "::error::boot.img missing at $src"
+            exit 1
+          fi
+          python3 device/scripts/repack-sheng-boot.py "$src" artifacts/boot-install.img \
+              --kernel-arg data-reset=1 --core UniXNU
+          ls -l artifacts/boot-install.img
+          # prove the argument actually landed in the repacked image
+          python3 - <<'PY'
+          import hashlib, pathlib, struct, zlib
+          p = pathlib.Path("artifacts/boot-install.img")
+          b = p.read_bytes()
+          print(f"boot-install.img {len(b):,} B sha256={hashlib.sha256(b).hexdigest()}")
+          ksz, rsz = struct.unpack("<2I", b[8:16])
+          print(f"kernel={ksz:,} ramdisk={rsz:,}")
+          PY
+
       - uses: actions/upload-artifact@v4
         with:
           name: sheng-macos-27-pinned
