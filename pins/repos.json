@@ -55,9 +55,9 @@
     {
       "path": "NativeMetal",
       "checkout_path": "NativeMetal",
-      "repository": "https://github.com/EzhyCc/NativeMetal.git",
+      "repository": "https://github.com/zus12873/NativeMetal.git",
       "upstream": "https://github.com/UniXNU/NativeMetal.git",
-      "commit": "2ae6aa5066500b1314a512da13d082f3b1836bac",
+      "commit": "0c9f0bfae09405b9c5d390109c721fffccac6616",
       "kind": "top_level",
       "submodules": false
     }
@@ -90,7 +90,6 @@
     {
       "path": "UniXNU/drivers/DarwinBoot",
       "checkout_path": "UniXNU/drivers/DarwinBoot",
-      "repository": "https://github.com/zus12873/DarwinBoot.git",
       "commit": "2f804f726e42c5d04030dafb6bb5cc8e07979daf"
     },
     {
@@ -126,7 +125,6 @@
     {
       "path": "UniXNU-sheng/drivers/ShengHidInput",
       "checkout_path": "device/drivers/ShengHidInput",
-      "repository": "https://github.com/zus12873/ShengHidInput.git",
       "commit": "06d783cfaeb5a2020423fe55038ab51aec813229"
     },
     {
