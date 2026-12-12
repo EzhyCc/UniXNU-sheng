@@ -48,7 +48,7 @@
       "checkout_path": "uefi-sheng",
       "repository": "https://github.com/zus12873/uefi-sheng.git",
       "upstream": "https://github.com/UniXNU/uefi-sheng.git",
-      "commit": "e0dcc1144a02979a356271fa620bddb945475460",
+      "commit": "1f116c586fddd35162da7ecb3cf391cdc64bc436",
       "kind": "top_level",
       "submodules": false
     },
