@@ -1,0 +1,12 @@
+{
+  "file": "vendor_boot-1tb-455g-noconfirm-install.img",
+  "bytes": 100663296,
+  "sha256": "6dbb8820ec85c67c8067ed2e4b942061e7a691cffc7ee0b34463ea6c922e1041",
+  "base": "vendor_boot-1tb-455g.img",
+  "base_sha256": "a51b4db729bf97923f31cf4f2bc88758a2d165fff08f4de948dd49314c0f8980",
+  "install_args_chars": 851,
+  "install_args_bytes": 851,
+  "timeout": 10,
+  "confirm": false,
+  "data_reset_arg": "data-reset=1"
+}

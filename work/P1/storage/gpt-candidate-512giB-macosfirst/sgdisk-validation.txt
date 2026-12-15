@@ -1,0 +1,65 @@
+Found valid GPT with corrupt MBR; using GPT and will write new
+protective MBR on save.
+Disk /dev/loop0: 257745920 sectors, 983.2 GiB
+Sector size (logical/physical): 4096/4096 bytes
+Disk identifier (GUID): D7076610-D529-A6CF-314E-B411C238074A
+Partition table holds up to 32 entries
+Main partition table begins at sector 2 and ends at sector 2
+First usable sector is 6, last usable sector is 257745914
+Partitions will be aligned on 2-sector boundaries
+Total free space is 0 sectors (0 bytes)
+
+Number  Start (sector)    End (sector)  Size       Code  Name
+   1               6               7   8.0 KiB     FFFF  switch
+   2               8              15   32.0 KiB    A02C  ssd
+   3              16              23   32.0 KiB    FFFF  dbg
+   4              24              31   32.0 KiB    FFFF  bk01
+   5              32              63   128.0 KiB   FFFF  bk02
+   6              64             127   256.0 KiB   FFFF  bk03
+   7             128             255   512.0 KiB   FFFF  bk04
+   8             256             383   512.0 KiB   A02D  keystore
+   9             384             511   512.0 KiB   FFFF  frp
+  10             512            1023   2.0 MiB     FFFF  countrycode
+  11            1024            2047   4.0 MiB     A01F  misc
+  12            2048            4095   8.0 MiB     FFFF  bk05
+  13            4096            6143   8.0 MiB     FFFF  logfs
+  14            6144            8191   8.0 MiB     FFFF  ffu
+  15            8192           12287   16.0 MiB    A021  devinfo
+  16           12288           28671   64.0 MiB    FFFF  metadata
+  17           28672           36863   32.0 MiB    FFFF  mtdblk
+  18           36864           76287   154.0 MiB   FFFF  blackbox
+  19           76288           80383   16.0 MiB    FFFF  oops
+  20           80384          157183   300.0 MiB   A01C  rawdump
+  21          157184          163839   26.0 MiB    FFFF  bk010
+  22          163840          163871   128.0 KiB   FFFF  vbmeta_system_a
+  23          163872          163903   128.0 KiB   FFFF  vbmeta_system_b
+  24          163904          164927   4.0 MiB     FFFF  mem
+  25          164928          170047   20.0 MiB    FFFF  opconfig
+  26          170048          178239   32.0 MiB    FFFF  mbnconfig
+  27          178240          211007   128.0 MiB   A039  rescue
+  28          211008         3094591   11.0 GiB    FFFF  super
+  29       137312320       257745914   459.4 GiB   A03A  userdata
+  30         3094592       137312319   512.0 GiB   AF0A  macos
+Found valid GPT with corrupt MBR; using GPT and will write new
+protective MBR on save.
+
+Warning: There is a gap between the secondary partition table (ending at sector
+257745915) and the secondary metadata (sector 257745919).
+This is helpful in some exotic configurations, but is generally ill-advised.
+Using 'k' on the experts' menu can adjust this gap.
+
+Warning: There is a gap between the main partition table (ending sector 2)
+and the first usable sector (6). This is helpful in some exotic configurations,
+but is unusual. The util-linux fdisk program often creates disks like this.
+Using 'j' on the experts' menu can adjust this gap.
+
+Warning: The size of the partition table (4096 bytes) is less than the minimum
+required by the GPT specification. Most OSes and tools seem to work fine on
+such disks, but this is a violation of the GPT specification and so may cause
+problems.
+
+Caution: Partition 29 doesn't end on a 2-sector boundary. This may
+result in problems with some disk encryption tools.
+
+No problems found. 0 free sectors (0 bytes) available in 0
+segments, the largest of which is 0 (0 bytes) in size.

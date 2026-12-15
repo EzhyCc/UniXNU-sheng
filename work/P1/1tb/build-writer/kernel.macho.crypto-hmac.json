@@ -1,0 +1,9 @@
+{
+  "kernel_sha256": "644ac61c93f9133de90ec9a67ddaabf01e1fe7d0b791efc0410acac47d4af453",
+  "code_file_offset": "0x4920000",
+  "code_bytes": 13255536,
+  "hmac_file_offset": "0x3716c0",
+  "hmac_sha256": "719d1e6b0d76b35d7bf22b75ba4941207584029607b25776c83480fb92564ca9",
+  "static_if_sites_prepatched": 0,
+  "runtime_selftests_executed": false
+}

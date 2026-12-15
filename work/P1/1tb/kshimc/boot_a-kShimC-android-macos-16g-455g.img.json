@@ -1,0 +1,110 @@
+{
+  "output": "C:\\SGL\\kshimc-build\\boot_a-kShimC-android-macos-16g-455g.img",
+  "size": 141176832,
+  "partition_size": 184549376,
+  "free": 43372544,
+  "header_version": 4,
+  "page_size": 4096,
+  "packed_kernel_size": 141171088,
+  "sha256": "d26969817aae1cf81508e57265579da8f02f238a75c4a5e25f2dc4923e10887d",
+  "default": "android",
+  "timeout_ms": 5000,
+  "bootargs": "udmabuf.size_limit_mb=256",
+  "initrd_index": 3,
+  "manifest": {
+    "image_size": 141171088,
+    "manifest_offset": 141170696,
+    "manifest_size": 392,
+    "shim_offset": 48103424,
+    "version": "0.1",
+    "default_entry": 0,
+    "timeout_ms": 5000,
+    "base_image": {
+      "instructions": 1486610089400883789,
+      "image_size": 48103424,
+      "manifest_offset": 0,
+      "manifest_size": 0,
+      "shim_offset": 0
+    },
+    "entries": [
+      {
+        "offset": 0,
+        "size": 47442432,
+        "type": 1,
+        "type_name": "Linux",
+        "flags": 5,
+        "flag_names": [
+          "BASE_IMAGE",
+          "EXECUTABLE"
+        ],
+        "load_address": 0,
+        "entry_offset": 0,
+        "dtb_entry": 0,
+        "alignment": 21,
+        "copy_size_max": 0,
+        "name": "Android"
+      },
+      {
+        "offset": 52428800,
+        "size": 3145920,
+        "type": 1,
+        "type_name": "Linux",
+        "flags": 12,
+        "flag_names": [
+          "EXECUTABLE",
+          "HAS_DTB"
+        ],
+        "load_address": 0,
+        "entry_offset": 0,
+        "dtb_entry": 2,
+        "alignment": 20,
+        "copy_size_max": 0,
+        "name": "macOS"
+      },
+      {
+        "offset": 55578624,
+        "size": 148368,
+        "type": 5,
+        "type_name": "DTB",
+        "flags": 0,
+        "flag_names": [],
+        "load_address": 0,
+        "entry_offset": 0,
+        "dtb_entry": 0,
+        "alignment": 3,
+        "copy_size_max": 0,
+        "name": "sheng-dtb"
+      },
+      {
+        "offset": 55771136,
+        "size": 85399560,
+        "type": 4,
+        "type_name": "Blob",
+        "flags": 0,
+        "flag_names": [],
+        "load_address": 0,
+        "entry_offset": 0,
+        "dtb_entry": 0,
+        "alignment": 16,
+        "copy_size_max": 0,
+        "name": "initrd"
+      },
+      {
+        "offset": 48103424,
+        "size": 4194304,
+        "type": 3,
+        "type_name": "Shim",
+        "flags": 4,
+        "flag_names": [
+          "EXECUTABLE"
+        ],
+        "load_address": 0,
+        "entry_offset": 0,
+        "dtb_entry": 0,
+        "alignment": 2,
+        "copy_size_max": 0,
+        "name": "Attached Shim"
+      }
+    ]
+  }
+}

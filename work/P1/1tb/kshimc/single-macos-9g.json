@@ -1,0 +1,14 @@
+{
+  "output": "C:\\SGL\\kshimc-build\\single-macos-9g.img",
+  "size": 86593536,
+  "sha256": "09d0c773916cb42faa0857eafc0bda02b2c0df73454963f8c7b6ae07553cdd5f",
+  "kernel_bytes": 1183872,
+  "ramdisk_bytes": 85399608,
+  "ramdisk_offset": 1191936,
+  "ramdisk_sha256": "efc8b33ed4abb48ba806889c15b03928a00120e8ce6b77cae8aeb34d69bc488c",
+  "dtb_bytes": 140058,
+  "dtb_sha256": "0a3aaa89d22afac2d4f8b6e231457625b665e7fc33c3062ab1b94079104fda0c",
+  "dtb_bootargs": "udmabuf.size_limit_mb=256\u0000",
+  "fd_sha256": "a5dd57310b876dc4a362aefd02847e5ca187ec28b34ef816daa6ac486c57caaf",
+  "fd_match": true
+}

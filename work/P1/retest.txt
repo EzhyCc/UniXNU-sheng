@@ -1,0 +1,9 @@
+check-touch-host 1
+check-keyboard-cover-host 0
+check-audio-client-host 0
+check-audio-command-host 1
+check-audio-lifecycle-host 0
+check-battery-host 0
+check-power-policy-host 0
+check-sheng-sleep-host 0
+check-thermal-level-host 0

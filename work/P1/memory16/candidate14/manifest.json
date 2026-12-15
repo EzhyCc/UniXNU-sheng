@@ -1,0 +1,112 @@
+{
+  "task": "EZHY-002",
+  "candidate": "EZHY-002-MEM14-OFFLINE-01",
+  "status": "device_booted_partial_memory_superseded_by_candidate14-high",
+  "date": "2026-12-14",
+  "device": "sheng",
+  "device_label": "Xiaomi Pad 6S Pro, SM8550, 16 GB",
+  "os": "macOS 27.3 26C5035r",
+  "hardware_verified": false,
+  "hardware_observed": {
+    "booted_to_desktop": true,
+    "hw_memsize_bytes": 12049956864,
+    "hw_memsize_gib": 11.2223968506,
+    "window": "0x880000400+0x380000000",
+    "usable": "0x27a4fc000",
+    "excluded_gib": 4.0888824463,
+    "memory_goal_met": false
+  },
+  "device_actions": "2026-12-15: boot_a, vendor_boot and vendor_boot_a flashed after explicit user authorization; macOS booted with 11.22 GiB; superseded by candidate14-high",
+  "sources": {
+    "BaseUniXNUHead": "77b6ba9f91412f4956ebbbb089c567cbd88dbff8",
+    "candidate_worktree": "/root/sheng/dsh-worktrees/EZHY-002-memory14",
+    "candidate_branch": "dsh/EZHY-002-memory14",
+    "DarwinBootHead": "2f804f726e42c5d04030dafb6bb5cc8e07979daf",
+    "device_hm_Head": "25d8b33d33b6cc6dc2d2e89f2f6f9289558c9116",
+    "uefi_sheng_Head": "1f116c586fddd35162da7ecb3cf391cdc64bc436",
+    "edk2_feed": "mu_basecore-8f10084c",
+    "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1), CLANGPDB DEBUG AARCH64",
+    "kernel_base_artifact": "work/P1/vm-results/kernel.macho",
+    "kernel_base_sha256": "f1e3d87ac0ab421dd4f99ba5a0db121acda70136e66ce27537d66d5258eb84c2",
+    "kernel_reused_sha256": "d2de0593f37be7922ebeed0e1db388e9d00612213ed4d1ee2b4fa4f4f0f1a8b6",
+    "kernel_note": "48-page kernel from P1, already adapted to the P0-07 Data seed UUID and re-sealed by P1; not rebuilt in this round"
+  },
+  "memory_design": {
+    "owned_memory_size": "0x380000000",
+    "owned_memory_size_gib": 14,
+    "owned_memory_floor": "0x880000000",
+    "window_end_exclusive": "0xc00000000",
+    "owned_memory_excluded_ranges": 64,
+    "owned_memory_outside_ranges": 16,
+    "darwinboot_memory_outside_kept": [
+      "0xd0000000:0x10000",
+      "0x800000000:0x300000000"
+    ],
+    "low_bank_outside_adoption": "retained",
+    "known_free_inside_window_gib": 13.911072,
+    "known_low_bank_outside_gib": 1.364319,
+    "known_free_total_gib": 15.275391,
+    "expected_direction": "near the mi6spro ~15.03 GB report, subject to hardware validation"
+  },
+  "source_changes": {
+    "WindowSize.h": "DarwinWindowSizeValid upper bound 0x240000000ULL -> 0x400000000ULL (9 -> 16 GiB)",
+    "devicetree.py": "owned_memory_size upper bound 0x240000000 -> 0x400000000 and message 9 -> 16 GiB",
+    "native-4k-bootstrap-capacity.patch": "ARM_PGBYTES * 22 -> ARM_PGBYTES * 48; comment updated to 16 GiB",
+    "tests": "window-size.c adds 14/15/16 GiB acceptance and moves rejection case above 16 GiB; make-fixtures large-window case moves to 0x400200000",
+    "board_patch": "board-memory14.patch supplies size/floor and aligns outside-kept with the runtime P0-07 ADT; not applied to the shared device-hm checkout",
+    "kernel": "reused built 48-page P1 kernel; no kernel rebuild"
+  },
+  "artifacts": {
+    "SILICIUM_UEFI.fd": {
+      "bytes": 3145728,
+      "sha256": "3eee01f2be594d62fbb978c58c897b1a2f62d2e954c5c466f3fb0b8942264117"
+    },
+    "boot-loader-v4.img": {
+      "bytes": 1191936,
+      "sha256": "aebcd95eee7f6f9e1029aefe36b05582bfde5014df9055ec28eb2cb0e31598c3",
+      "container": "Android boot header v4",
+      "ramdisk_bytes": 0,
+      "embedded_fd_sha256": "3eee01f2be594d62fbb978c58c897b1a2f62d2e954c5c466f3fb0b8942264117",
+      "embedded_loader_sha256": "bcc9db77b2c18c6219a95d136be2b1aaea4443a6905110f4a8dd6a7b85fa230d"
+    },
+    "vendor_boot-14G-39612E4C.img": {
+      "bytes": 100663296,
+      "sha256": "41714c0af51700cce5390fe1766dcc3a206258591924264a485faff4f5efa567",
+      "container": "vendor_boot v4",
+      "kernel_sha256": "d2de0593f37be7922ebeed0e1db388e9d00612213ed4d1ee2b4fa4f4f0f1a8b6",
+      "kernel_crc32": "39612E4C",
+      "kernel_bootstrap_pages": 48,
+      "adt_sha256": "0491089dcd0e0ff7dd485340c702e234b350b798301d7e095754579aa88d67c8",
+      "menu_title": "14G Window K-39612E4C",
+      "base_vendor_boot_sha256": "ae98be6925fcfa5a6ee45cd61b557d13e3c8591e2aea4700cbd7b2bb69b422a5"
+    },
+    "baseline-SILICIUM_UEFI-f9e43694.fd": {
+      "bytes": 3145728,
+      "sha256": "f9e436945e01084a250ac95494d415c0fe0063e1bc825bcde254e4c3eb89c3bf"
+    },
+    "source-changes.patch": {
+      "sha256": "1a2008f3a4fc2864d9e7af80be68a724eac09e8e50f4871438ff003cbbc95d91"
+    },
+    "board-memory14.patch": {
+      "sha256": "770ad933c514b88406effcad233ba191c034f6af023c913309a4437e0e40cd26"
+    }
+  },
+  "checks": {
+    "window_size_host_test": "pass (9 accepted values incl. 14/15/16 GiB; rejected value moved above 16 GiB)",
+    "generator": "pass: 0x380000000 and 0x400000000 accepted; 0x400200000 and 0x400000002 rejected",
+    "firmware_build": "pass; build log firmware-build.log",
+    "firmware_loader_bound": "compiled DarwinBoot PE contains 0x400000001/0x3f0000001 range constants, meaning 0x10000000..0x400000000; baseline uses 9 GiB constants. See loader-bound-disassembly.txt",
+    "kernel": "pass: 48 bootstrap pages, 80 fileset entries, SHA256/HMAC metadata match",
+    "vendor_boot": "pass: container round-trip, ramdisk decode, TOML readback, no data-reset, Data/GPU/trust/vroot files preserved",
+    "boot_loader": "pass: v4 header, empty ramdisk, gzip BootShim+FD and appended DTB round-trip; embedded loader equals candidate PE",
+    "data_related_hashes": "P0-07 data seed, vroot, gpuaddon and trustcache preserved",
+    "expected_not_tested": [
+      "actual firmware memory map on 16 GB unit",
+      "loader acceptance and 14 GiB allocation",
+      "14 GiB mapping stability and bank1 behavior",
+      "48-page bootstrap under 14 GiB",
+      "touch/display/GPU/audio/Wi-Fi and normal reboot"
+    ]
+  },
+  "runtime_test_requirement": "Separate explicit authorization for any boot_a/vendor_boot write or fastboot boot, with its own image identity and rollback plan"
+}

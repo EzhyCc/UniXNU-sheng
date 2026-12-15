@@ -1,0 +1,17 @@
+{
+  "file": "vendor_boot-1tb-455g-diag-noconfirm.img",
+  "bytes": 100663296,
+  "sha256": "c8a49fffa8d08e7108dd8a1381870612e60a863d4eb8af3f2b913ae2f7b82d28",
+  "base": "vendor_boot-1tb-455g-noconfirm-install.img",
+  "base_sha256": "6dbb8820ec85c67c8067ed2e4b942061e7a691cffc7ee0b34463ea6c922e1041",
+  "entries": [
+    "xnu",
+    "install",
+    "gptdiag",
+    "reset",
+    "shutdown"
+  ],
+  "diag_entry": true,
+  "diag_args": "sheng-gpt-diag=1",
+  "install_no_confirm": true
+}

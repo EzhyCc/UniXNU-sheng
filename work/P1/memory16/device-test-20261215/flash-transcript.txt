@@ -1,0 +1,17 @@
+﻿=== flash boot_a (exit 0) ===
+Sending 'boot_a' (1164 KB)                         OKAY [  0.031s]
+Writing 'boot_a'                                   OKAY [  0.011s]
+Finished. Total time: 0.077s
+=== flash vendor_boot (exit 0) ===
+Sending 'vendor_boot' (98304 KB)                   OKAY [  2.489s]
+Writing 'vendor_boot'                              OKAY [  0.032s]
+Finished. Total time: 2.556s
+=== flash vendor_boot_a (exit 0) ===
+Sending 'vendor_boot_a' (98304 KB)                 OKAY [  2.474s]
+Writing 'vendor_boot_a'                            OKAY [  0.031s]
+Finished. Total time: 2.543s
+boot_sha256=AEBCD95EEE7F6F9E1029AEFE36B05582BFDE5014DF9055EC28EB2CB0E31598C3
+vendor_boot_sha256=41714C0AF51700CCE5390FE1766DCC3A206258591924264A485FAFF4F5EFA567
+=== reboot (exit 0) ===
+Rebooting                                          OKAY [  0.000s]
+Finished. Total time: 0.001s

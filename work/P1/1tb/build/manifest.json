@@ -1,0 +1,23 @@
+{
+  "file": "vendor_boot-1tb-455g.img",
+  "bytes": 100663296,
+  "sha256": "8bb3d856dba88a082160a45e34b6bb503e7d37ad9a2b2b90e4972c11b5bea94d",
+  "base_vendor_boot_sha256": "41714c0af51700cce5390fe1766dcc3a206258591924264a485faff4f5efa567",
+  "raw_kernel_sha256": "b38a480f0615137ebc0e1c114f15736c5c793cd42ad015599803eeb253eb6402",
+  "final_kernel_sha256": "f9aaba9bc69feaa291294ae0d4150f568ec63c20c61f3c302c9173d7b9a8e1a1",
+  "final_kernel_crc32": "BC5E5527",
+  "data_seed_sha256": "5f011eac90370bb246b93103cb808077c21f048a0fb1969cbb356e840328123c",
+  "data_uuid": "AC9C8DAD-5A31-4CD4-9CBA-6C0345FA83A0",
+  "entries": [
+    "xnu",
+    "install",
+    "reset",
+    "shutdown"
+  ],
+  "install_entry": true,
+  "base_adt_sha256": "0491089dcd0e0ff7dd485340c702e234b350b798301d7e095754579aa88d67c8",
+  "base_vroot_sha256": "f03f9e92ff9c9bdea71c9a1e81fa22f11a02066178c2bb8bd3eabb4d8b5b6d00",
+  "base_gpuaddon_sha256": "f832815f7223b220556cc282d070af54394109fa23fd2de90cfcb0f45fd92c83",
+  "base_trustcache_sha256": "8e9bd10662fa790399ef00d387b679ed9f375a640b2fb576cebf8d82f62f2c99",
+  "hardware_verified": false
+}

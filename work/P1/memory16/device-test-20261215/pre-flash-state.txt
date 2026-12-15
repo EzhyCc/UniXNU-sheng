@@ -1,0 +1,39 @@
+﻿=== getvar product (exit 0) ===
+product: sheng
+Finished. Total time: 0.005s
+=== getvar current-slot (exit 0) ===
+current-slot: a
+Finished. Total time: 0.005s
+=== getvar slot-successful:a (exit 0) ===
+slot-successful:a: yes
+Finished. Total time: 0.006s
+=== getvar slot-successful:b (exit 0) ===
+slot-successful:b: no
+Finished. Total time: 0.006s
+=== getvar unlocked (exit 0) ===
+unlocked: yes
+Finished. Total time: 0.007s
+=== getvar partition-type:boot_a (exit 0) ===
+partition-type:boot_a: raw
+Finished. Total time: 0.005s
+=== getvar partition-size:boot_a (exit 0) ===
+partition-size:boot_a:  0xC000000
+Finished. Total time: 0.005s
+=== getvar partition-type:vendor_boot (exit 0) ===
+partition-type:vendor_boot: raw
+Finished. Total time: 0.005s
+=== getvar partition-size:vendor_boot (exit 0) ===
+partition-size:vendor_boot:  0x6000000
+Finished. Total time: 0.005s
+=== getvar partition-type:vendor_boot_a (exit 0) ===
+partition-type:vendor_boot_a: raw
+Finished. Total time: 0.005s
+=== getvar partition-size:vendor_boot_a (exit 0) ===
+partition-size:vendor_boot_a:  0x6000000
+Finished. Total time: 0.005s
+=== getvar partition-type:vendor_boot_b (exit 0) ===
+partition-type:vendor_boot_b: raw
+Finished. Total time: 0.005s
+=== getvar partition-size:vendor_boot_b (exit 0) ===
+partition-size:vendor_boot_b:  0x6000000
+Finished. Total time: 0.004s

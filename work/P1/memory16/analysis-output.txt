@@ -1,0 +1,52 @@
+﻿=== device evidence ===
+hw.memsize                 : 11128602624 B = 10.364319 GiB
+window base / size / usable: 0x8c0004000 / 0x240000000 (9.000 GiB) / 0x240000000
+window end                 : 0xb00004000
+memory-size / floor        : 0x240000000 / 0x8c0000000
+outside-kept ranges         : 0xd0000000+0x10000, 0x800000000+0x300000000
+excluded table             : provided hex length 1681 is odd; all supplied characters are zero, nonzero=False
+
+=== outside table, 16 (base,size) pairs ===
+idx  base          size          end           GiB       class
+ 0   0x081480000  0x000580000  0x081a00000    0.0054  low-32bit
+ 1   0x081a40000  0x0001c0000  0x081c00000    0.0017  low-32bit
+ 2   0x081f20000  0x0006e0000  0x082600000    0.0067  low-32bit
+ 3   0x082800000  0x018800000  0x09b000000    0.3828  low-32bit
+ 4   0x0a3080000  0x001a00000  0x0a4a80000    0.0254  low-32bit
+ 5   0x0a4a90000  0x002570000  0x0a7000000    0.0366  low-32bit
+ 6   0x0a8000000  0x00b350000  0x0b3350000    0.1751  low-32bit
+ 7   0x0b3440000  0x000110000  0x0b3550000    0.0010  low-32bit
+ 8   0x0bab00000  0x00ede0000  0x0c98e0000    0.2323  low-32bit
+ 9   0x0ccd00000  0x003300000  0x0d0000000    0.0498  low-32bit
+10   0x0d0010000  0x004cf0000  0x0d4d00000    0.0751  low-32bit
+11   0x0e7cb0000  0x017b50000  0x0ff800000    0.3704  low-32bit
+12   0x0ffe00000  0x000200000  0x100000000    0.0020  low-32bit
+13   0x880000000  0x038700000  0x8b8700000    0.8818  bank1-below-floor
+14   0x8b8900000  0x001e00000  0x8ba700000    0.0293  bank1-below-floor
+15   0xb00010000  0x0ffff0000  0xc00000000    3.9999  above-window
+
+=== totals ===
+outside total              : 6738149376 B = 6.275391 GiB
+  low-32bit total          : 1464926208 B = 1.364319 GiB
+  bank1 below floor total  : 978321408 B = 0.911133 GiB
+  above window total       : 4294901760 B = 3.999939 GiB
+outside-kept total         : 12884967424 B = 12.000061 GiB
+kept overlaps outside table: 978321408 B = 0.911133 GiB
+low DRAM adoptable         : 1464926208 B = 1.364319 GiB
+hw.memsize - window        : 1464926208 B = 1.364319 GiB
+match observed extra       : True
+
+=== integration candidate: 14 GiB window, floor 0x880000000 (not built) ===
+window span                 : 0x880000000..0xc00000000 (14.000 GiB)
+known free inside window    : 13.911072 GiB
+plus low-bank outside       : 15.275391 GiB
+covers bank1 and high ranges: True
+
+=== legacy 13 GiB window arithmetic (withdrawn) ===
+13 GiB window from floor   : 0x8c0000000..0xc00000000
+13 GiB window end covers high run: True
+candidate window theoretical usable: 9 GiB + above window free = 12.999939 GiB
+add low bank outside adoption: 14.364258 GiB
+all outside including bank1: 15.275391 GiB
+gap from all outside total : 4.911072 GiB
+notes: 13 GiB is superseded by the 14 GiB candidate above; both still require loader and hardware validation

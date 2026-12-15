@@ -1,0 +1,11 @@
+{
+  "file": "P1-01-Chip48-vendor_boot-39612E4C.img",
+  "bytes": 100663296,
+  "sha256": "92554526a6222097a834f093d0dc14f216280685bbb6bf9a2a05402148c08aca",
+  "kernel_sha256": "d2de0593f37be7922ebeed0e1db388e9d00612213ed4d1ee2b4fa4f4f0f1a8b6",
+  "kernel_crc32": "39612E4C",
+  "soc": "Qualcomm Snapdragon 8 Gen 2",
+  "bootstrap_pages": 48,
+  "ram_window_gib": 9,
+  "hardware_verified": false
+}

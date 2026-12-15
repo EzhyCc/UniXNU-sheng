@@ -1,0 +1,19 @@
+{
+  "module_count": 56,
+  "changed_modules": [
+    "80cf7257-87ab-47f9-a3fe-d50b76d89541",
+    "de371f7c-dec4-4d21-adf1-593abcc15882",
+    "75ca63ad-fbae-4a06-92a0-f937c671251d",
+    "1b64af87-8415-4b57-9b16-680d70913b9f",
+    "50a15b6f-e3a9-4192-9640-369cb367c4de",
+    "9b665204-a133-47a2-9396-9e2b370a4e25",
+    "29b950cf-586d-49ea-9d71-f88645ccdaf6"
+  ],
+  "loader_guid": "1b64af87-8415-4b57-9b16-680d70913b9f",
+  "baseline_fd_sha256": "f9e436945e01084a250ac95494d415c0fe0063e1bc825bcde254e4c3eb89c3bf",
+  "candidate_fd_sha256": "3eee01f2be594d62fbb978c58c897b1a2f62d2e954c5c466f3fb0b8942264117",
+  "baseline_loader_bytes": 47616,
+  "candidate_loader_bytes": 47616,
+  "baseline_loader_sha256": "c1cd1be0a544d01128f83ae3a4047dbf6160471bc650b29b9b253ed9021b9a56",
+  "candidate_loader_sha256": "bcc9db77b2c18c6219a95d136be2b1aaea4443a6905110f4a8dd6a7b85fa230d"
+}

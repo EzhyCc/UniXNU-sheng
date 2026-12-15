@@ -1,0 +1,39 @@
+LUN0: sector=4096 count=32 first_usable=6 last_usable=3094591 backup_lba=3094596
+  vbmeta_system_a          163840..163871  0.000 GiB
+  super                    211008..3094591  11.000 GiB
+  userdata                 3094592..3094591  0.000 GiB
+  userdata first=3094592, fastboot_size=1043051819008 B = 254651323 sectors, calc_last=257745914
+  header last_usable=3094591; calc_last minus last_usable=254651323
+  GPT last-usable partition space = 0 sectors (if userdata end aligns)
+LUN1: sector=4096 count=32 first_usable=6 last_usable=2261 backup_lba=2266
+  xbl_a                    6..2053  0.008 GiB
+  xbl_config_a             2054..2181  0.000 GiB
+  multiimgqti_a            2182..2189  0.000 GiB
+  multiimgoem_a            2190..2197  0.000 GiB
+  apdp                     2198..2261  0.000 GiB
+LUN2: sector=4096 count=32 first_usable=6 last_usable=2261 backup_lba=2266
+  xbl_b                    6..2053  0.008 GiB
+  xbl_config_b             2054..2181  0.000 GiB
+  multiimgqti_b            2182..2189  0.000 GiB
+  multiimgoem_b            2190..2197  0.000 GiB
+  apdpb                    2198..2261  0.000 GiB
+LUN3: sector=4096 count=32 first_usable=6 last_usable=1343 backup_lba=1348
+  ALIGN_TO_128K_1          6..31  0.000 GiB
+  bk31                     32..287  0.001 GiB
+  cdt                      288..319  0.000 GiB
+  bk32                     320..831  0.002 GiB
+  ddr                      832..1343  0.002 GiB
+LUN4: sector=4096 count=96 first_usable=6 last_usable=448363 backup_lba=448368
+  boot_a                   81542..130693  0.188 GiB
+  vendor_boot_a            150086..174661  0.094 GiB
+  recovery_a               182406..208005  0.098 GiB
+LUN5: sector=4096 count=32 first_usable=6 last_usable=14847 backup_lba=14852
+  ALIGN_TO_128K_2          6..31  0.000 GiB
+  bk51                     32..255  0.001 GiB
+  modemst1                 256..2303  0.008 GiB
+  modemst2                 2304..4351  0.008 GiB
+  fsg                      4352..6399  0.008 GiB
+  fsc                      6400..6655  0.001 GiB
+  persist                  6656..14847  0.031 GiB
+512GB_decimal: 125000000 sectors; from current userdata end (257745914) -> macos 132745915..257745914, remaining userdata 3094592..132745914, remaining 494.581 GiB
+512GiB: 134217728 sectors; from current userdata end (257745914) -> macos 123528187..257745914, remaining userdata 3094592..123528186, remaining 459.418 GiB

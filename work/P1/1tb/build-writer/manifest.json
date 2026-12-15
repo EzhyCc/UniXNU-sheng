@@ -1,0 +1,25 @@
+{
+  "file": "vendor_boot-1tb-455g.img",
+  "bytes": 100663296,
+  "sha256": "a51b4db729bf97923f31cf4f2bc88758a2d165fff08f4de948dd49314c0f8980",
+  "base_vendor_boot_sha256": "41714c0af51700cce5390fe1766dcc3a206258591924264a485faff4f5efa567",
+  "raw_kernel_sha256": "f5e6ac12cbe7a18bc7b7a472918d181fe53214189db1b78ab3ce2f6ea01f86a6",
+  "self_installing_gpt": true,
+  "gpt_layout": "macos-first",
+  "final_kernel_sha256": "644ac61c93f9133de90ec9a67ddaabf01e1fe7d0b791efc0410acac47d4af453",
+  "final_kernel_crc32": "DDD9D31E",
+  "data_seed_sha256": "5f011eac90370bb246b93103cb808077c21f048a0fb1969cbb356e840328123c",
+  "data_uuid": "AC9C8DAD-5A31-4CD4-9CBA-6C0345FA83A0",
+  "entries": [
+    "xnu",
+    "install",
+    "reset",
+    "shutdown"
+  ],
+  "install_entry": true,
+  "base_adt_sha256": "0491089dcd0e0ff7dd485340c702e234b350b798301d7e095754579aa88d67c8",
+  "base_vroot_sha256": "f03f9e92ff9c9bdea71c9a1e81fa22f11a02066178c2bb8bd3eabb4d8b5b6d00",
+  "base_gpuaddon_sha256": "f832815f7223b220556cc282d070af54394109fa23fd2de90cfcb0f45fd92c83",
+  "base_trustcache_sha256": "8e9bd10662fa790399ef00d387b679ed9f375a640b2fb576cebf8d82f62f2c99",
+  "hardware_verified": false
+}

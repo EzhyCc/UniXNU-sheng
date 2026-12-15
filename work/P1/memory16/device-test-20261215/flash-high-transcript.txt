@@ -1,0 +1,5 @@
+﻿Sending 'boot_a' (1164 KB)                         OKAY [  0.030s]
+Writing 'boot_a'                                   OKAY [  0.008s]
+Finished. Total time: 0.076s
+Rebooting                                          OKAY [  0.000s]
+Finished. Total time: 0.000s

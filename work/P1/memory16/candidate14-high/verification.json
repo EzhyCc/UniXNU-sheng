@@ -1,0 +1,204 @@
+{
+  "old_fd_sha256": "3eee01f2be594d62fbb978c58c897b1a2f62d2e954c5c466f3fb0b8942264117",
+  "new_fd_sha256": "a5dd57310b876dc4a362aefd02847e5ca187ec28b34ef816daa6ac486c57caaf",
+  "old_boot_sha256": "aebcd95eee7f6f9e1029aefe36b05582bfde5014df9055ec28eb2cb0e31598c3",
+  "new_boot_sha256": "e7359c68eb10858c184d85cb3bdcdd94dbc2e1a304e13396ef9716ff25fc5c5d",
+  "changed_modules": [
+    {
+      "guid": "d6a2cb7f-6a18-4e2f-b43b-9920a733700a",
+      "name": "dxecore"
+    },
+    {
+      "guid": "80cf7257-87ab-47f9-a3fe-d50b76d89541",
+      "name": "pcddxe"
+    },
+    {
+      "guid": "d93ce3d8-a7eb-4730-8c8e-cc466a9ecc3c",
+      "name": "reportstatuscoderouterruntimedxe"
+    },
+    {
+      "guid": "6c2004ef-4e0e-4be4-b14c-340eb4aa5891",
+      "name": "statuscodehandlerruntimedxe"
+    },
+    {
+      "guid": "b8d9777e-d72a-451f-9bdb-bafb52a68415",
+      "name": "armcpudxe"
+    },
+    {
+      "guid": "b601f8c4-43b7-4784-95b1-f4226cb40cee",
+      "name": "runtimedxe"
+    },
+    {
+      "guid": "f80697e9-7fd6-4665-8646-88e33ef71dfc",
+      "name": "securitystubdxe"
+    },
+    {
+      "guid": "f099d67f-71ae-4c36-b2a3-dceb0eb2b7d8",
+      "name": "watchdogtimer"
+    },
+    {
+      "guid": "42857f0a-13f2-4b21-8a23-53d3f714b840",
+      "name": "capsuleruntimedxe"
+    },
+    {
+      "guid": "cbd2e4d5-7068-4ff5-b462-9822b4ad8d60",
+      "name": "variableruntimedxe"
+    },
+    {
+      "guid": "fcabe6a7-7953-4a84-b7ec-d29e89b62e87",
+      "name": "embeddedmonotoniccounter"
+    },
+    {
+      "guid": "4b28e4c7-ff36-4e10-93cf-a82159e777c5",
+      "name": "resetsystemruntimedxe"
+    },
+    {
+      "guid": "b336f62d-4135-4a55-ae4e-4971bbf0885d",
+      "name": "realtimeclock"
+    },
+    {
+      "guid": "4c6e0267-c77d-410d-8100-1495911a989d",
+      "name": "metronomedxe"
+    },
+    {
+      "guid": "348c4d62-bfbd-4882-9ece-c80bb1c4783b",
+      "name": "hiidatabase"
+    },
+    {
+      "guid": "de371f7c-dec4-4d21-adf1-593abcc15882",
+      "name": "armgicdxe"
+    },
+    {
+      "guid": "49ea041e-6752-42ca-b0b1-7344fe2546b7",
+      "name": "armtimerdxe"
+    },
+    {
+      "guid": "41b25e8b-81ed-4eeb-bbf6-a48245a3d0c8",
+      "name": "shengbootguarddxe"
+    },
+    {
+      "guid": "9b680fce-ad6b-4f3a-b60b-f59899003443",
+      "name": "devicepathdxe"
+    },
+    {
+      "guid": "5c0e4b7a-31d2-4e8f-9a66-0b1f7d2c8e43",
+      "name": "shengbootmemorydxe"
+    },
+    {
+      "guid": "75ca63ad-fbae-4a06-92a0-f937c671251d",
+      "name": "unixnuramdiskdxe"
+    },
+    {
+      "guid": "1b64af87-8415-4b57-9b16-680d70913b9f",
+      "name": "darwinboot"
+    },
+    {
+      "guid": "6b38f7b4-ad98-40e9-9093-aca2b5a253c4",
+      "name": "diskiodxe"
+    },
+    {
+      "guid": "1fa1f39e-feff-4aae-bd7b-38a070a3b609",
+      "name": "partitiondxe"
+    },
+    {
+      "guid": "961578fe-b6b7-44c3-af35-6bc705cd2b1f",
+      "name": "fat"
+    },
+    {
+      "guid": "cd3bafb6-50fb-4fe8-8e4e-ab74d2c1a600",
+      "name": "englishdxe"
+    },
+    {
+      "guid": "6d33944a-ec75-4855-a54d-809c75241f6c",
+      "name": "bdsdxe"
+    },
+    {
+      "guid": "6696936d-3637-467c-87cb-14ea8248948c",
+      "name": "simpletextinoutserial"
+    },
+    {
+      "guid": "79e4a61c-ed73-4312-94fe-e3e7563362a9",
+      "name": "printdxe"
+    },
+    {
+      "guid": "51ccf399-4fdf-4e55-a45b-e123f84d456a",
+      "name": "conplatformdxe"
+    },
+    {
+      "guid": "408edcec-cf6d-477c-a5a8-b4844e3de281",
+      "name": "consplitterdxe"
+    },
+    {
+      "guid": "cda7aa4b-2224-47d8-94c4-aa5078f742c0",
+      "name": "shengkeyinputdxe"
+    },
+    {
+      "guid": "cccb0c28-4b24-11d5-9a5a-0090273fc14d",
+      "name": "graphicsconsoledxe"
+    },
+    {
+      "guid": "dcfd1e6d-788d-4ffc-8e1b-ca2f75651a92",
+      "name": "simplefbdxe"
+    },
+    {
+      "guid": "240612b7-a063-11d4-9a3a-0090273fc14d",
+      "name": "usbbusdxe"
+    },
+    {
+      "guid": "2d2e62cf-9ecf-43b7-8219-94e7fc713dfe",
+      "name": "usbkbdxe"
+    },
+    {
+      "guid": "9fb4b4a7-42c0-4bcd-8540-9bcc6711f83e",
+      "name": "usbmassstoragedxe"
+    },
+    {
+      "guid": "f9d88642-0737-49bc-81b5-6889cd57d9ea",
+      "name": "smbiosdxe"
+    },
+    {
+      "guid": "50a15b6f-e3a9-4192-9640-369cb367c4de",
+      "name": "smbiostabledxe"
+    },
+    {
+      "guid": "9b665204-a133-47a2-9396-9e2b370a4e25",
+      "name": "unixnu"
+    },
+    {
+      "guid": "29b950cf-586d-49ea-9d71-f88645ccdaf6",
+      "name": "unixnudxe"
+    },
+    {
+      "guid": "17f55a7f-ddb8-4152-a280-e3984b6eea94",
+      "name": "iortdtdxe"
+    },
+    {
+      "guid": "fb14ecd8-9432-48b8-a692-ae4bc19d568b",
+      "name": "massstorage"
+    },
+    {
+      "guid": "b8e62775-bb0a-43f0-a843-5be8b14f8ccd",
+      "name": "bootgraphicsresourcetabledxe"
+    },
+    {
+      "guid": "ebf342fe-b1d3-4ef8-957c-8048606ff671",
+      "name": "setupbrowser"
+    },
+    {
+      "guid": "eec25bdc-67f2-4d95-b1d5-f81b2039d11d",
+      "name": "bootmanagermenuapp"
+    },
+    {
+      "guid": "50670071-478f-4be7-ad13-8754f379c62f",
+      "name": "msbootpolicy"
+    },
+    {
+      "guid": "cc680c97-94ce-4c09-a377-4bed5e6e9cb9",
+      "name": "ufploader"
+    }
+  ],
+  "darwinboot_text_unchanged": true,
+  "dtb_sha256": "0a3aaa89d22afac2d4f8b6e231457625b665e7fc33c3062ab1b94079104fda0c",
+  "embedded_fd_sha256": "a5dd57310b876dc4a362aefd02847e5ca187ec28b34ef816daa6ac486c57caaf",
+  "firmware_change": "MemoryMapLib high-bank cap 0xb00000000 -> 0xc00000000"
+}

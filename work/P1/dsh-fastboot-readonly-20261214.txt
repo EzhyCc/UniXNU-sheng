@@ -1,0 +1,92 @@
+=== fastboot devices ===
+d48878fe	 fastboot
+=== fastboot version ===
+fastboot version 37.0.1-15733141
+Installed as C:\SGL\platform-tools\fastboot.exe
+=== getvar product ===
+product: sheng
+Finished. Total time: 0.005s
+=== getvar current-slot ===
+current-slot: a
+Finished. Total time: 0.005s
+=== getvar slot-successful:a ===
+slot-successful:a: yes
+Finished. Total time: 0.008s
+=== getvar slot-unbootable:a ===
+slot-unbootable:a: no
+Finished. Total time: 0.006s
+=== getvar slot-retry-count:a ===
+slot-retry-count:a: 7
+Finished. Total time: 0.006s
+=== getvar slot-successful:b ===
+slot-successful:b: no
+Finished. Total time: 0.005s
+=== getvar slot-unbootable:b ===
+slot-unbootable:b: no
+Finished. Total time: 0.005s
+=== getvar slot-retry-count:b ===
+slot-retry-count:b: 7
+Finished. Total time: 0.005s
+=== getvar has-slot:boot ===
+has-slot:boot: yes
+Finished. Total time: 0.008s
+=== getvar has-slot:vendor_boot ===
+getvar:has-slot:vendor_boot                        FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.006s
+=== getvar slot-count ===
+slot-count: 2
+Finished. Total time: 0.005s
+=== getvar partition-type:boot_a ===
+partition-type:boot_a: raw
+Finished. Total time: 0.005s
+=== getvar partition-size:boot_a ===
+partition-size:boot_a:  0xC000000
+Finished. Total time: 0.005s
+=== getvar partition-type:boot_b ===
+partition-type:boot_b: raw
+Finished. Total time: 0.005s
+=== getvar partition-size:boot_b ===
+partition-size:boot_b:  0xC000000
+Finished. Total time: 0.005s
+=== getvar partition-type:vendor_boot ===
+partition-type:vendor_boot: raw
+Finished. Total time: 0.007s
+=== getvar partition-size:vendor_boot ===
+partition-size:vendor_boot:  0x6000000
+Finished. Total time: 0.005s
+=== getvar partition-type:vendor_boot_a ===
+partition-type:vendor_boot_a: raw
+Finished. Total time: 0.005s
+=== getvar partition-size:vendor_boot_a ===
+partition-size:vendor_boot_a:  0x6000000
+Finished. Total time: 0.006s
+=== getvar partition-type:vendor_boot_b ===
+partition-type:vendor_boot_b: raw
+Finished. Total time: 0.005s
+=== getvar partition-size:vendor_boot_b ===
+partition-size:vendor_boot_b:  0x6000000
+Finished. Total time: 0.005s
+=== getvar partition-type:userdata ===
+partition-type:userdata: f2fs
+Finished. Total time: 0.006s
+=== getvar partition-size:userdata ===
+partition-size:userdata:  0xF2DABBB000
+Finished. Total time: 0.006s
+=== getvar partition-type:macos ===
+getvar:partition-type:macos                        FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.007s
+=== getvar partition-size:macos ===
+getvar:partition-size:macos                        FAILED (remote: 'GetVar Variable Not found')
+Finished. Total time: 0.007s
+=== getvar version-bootloader ===
+version-bootloader: 
+Finished. Total time: 0.004s
+=== getvar unlocked ===
+unlocked: yes
+Finished. Total time: 0.004s
+=== getvar secure ===
+secure: yes
+Finished. Total time: 0.004s
+=== getvar is-userspace ===
+is-userspace: no
+Finished. Total time: 0.005s

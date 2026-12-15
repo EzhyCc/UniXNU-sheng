@@ -1,0 +1,572 @@
+﻿{
+  "order": "macos-first",
+  "assumptions": {
+    "userdata_bytes_from_fastboot": 1043051819008,
+    "userdata_sectors": 254651323,
+    "backup_header_offset_from_last_usable": 5,
+    "backup_header_lba": 257745919,
+    "total_lun0_sectors_inferred": 257745920,
+    "note": "Actual current LUN0 GPT has not been read; backup_header and total sectors are inferred from the stock GPT geometry and the Fastboot userdata size."
+  },
+  "geometry": {
+    "lba_bytes": 4096,
+    "first_usable_lba": 6,
+    "last_usable_lba": 257745914,
+    "userdata_first_lba": 137312320,
+    "userdata_last_lba": 257745914,
+    "macos_first_lba": 3094592,
+    "macos_last_lba": 137312319,
+    "macos_sectors": 134217728,
+    "macos_gib": 512.0,
+    "userdata_remaining_gib": 459.4177055358887,
+    "macos_type_guid": "7c3457ef-0000-11aa-aa11-00306543ecac",
+    "macos_unique_guid": "0793600e-a625-5abe-a1bb-f47ea48e4874"
+  },
+  "candidate": {
+    "main_sha256": "197b4ac3127430281c72ab103f4b0453cba6cb427b08b9efe9d1124e45994f93",
+    "backup_sha256": "96b03e8c7a6ee9929fe9de06f8ecee0c24e96779a33609d18cbf0763d340e82a",
+    "both_sha256": "baaa9b7fc64f5ede3d0691f2de60852863b8a0bbb18b940317fc3814015be736",
+    "entries_crc32": "0x0272ea7d",
+    "partitions": [
+      {
+        "name": "switch",
+        "type": "6a4afef7-0d3f-453a-8a48-6373f67ffff0",
+        "unique": "0608930b-5254-c283-9569-78670a8754c1",
+        "first_lba": 6,
+        "last_lba": 7,
+        "sectors": 2,
+        "gib": 7.62939453125e-06
+      },
+      {
+        "name": "ssd",
+        "type": "2c86e742-745e-4fdd-bfd8-b6a7ac638772",
+        "unique": "8a026990-2925-86c9-5d98-ccb27066e4bc",
+        "first_lba": 8,
+        "last_lba": 15,
+        "sectors": 8,
+        "gib": 3.0517578125e-05
+      },
+      {
+        "name": "dbg",
+        "type": "7b00b63b-db10-4a44-b544-14d344f55dac",
+        "unique": "27423894-a78a-702d-8392-cd43a8132f06",
+        "first_lba": 16,
+        "last_lba": 23,
+        "sectors": 8,
+        "gib": 3.0517578125e-05
+      },
+      {
+        "name": "bk01",
+        "type": "60cc1090-1ff1-4329-9fba-7aa104f27f2b",
+        "unique": "67bda228-8df0-731d-a80a-dcffeb468aee",
+        "first_lba": 24,
+        "last_lba": 31,
+        "sectors": 8,
+        "gib": 3.0517578125e-05
+      },
+      {
+        "name": "bk02",
+        "type": "a2c69630-8bb1-4a8c-9d9f-38ab1d15c06c",
+        "unique": "2671a326-e586-a749-440f-454a171f60dc",
+        "first_lba": 32,
+        "last_lba": 63,
+        "sectors": 32,
+        "gib": 0.0001220703125
+      },
+      {
+        "name": "bk03",
+        "type": "53e5b8de-c6a6-4767-875f-6b72ecbed0b0",
+        "unique": "04c60d7e-26a2-45cf-6bad-ca5774462c9f",
+        "first_lba": 64,
+        "last_lba": 127,
+        "sectors": 64,
+        "gib": 0.000244140625
+      },
+      {
+        "name": "bk04",
+        "type": "30aebf41-c0db-4f61-b467-c454efbe20c4",
+        "unique": "6d72718c-c49f-0842-083c-696cec277224",
+        "first_lba": 128,
+        "last_lba": 255,
+        "sectors": 128,
+        "gib": 0.00048828125
+      },
+      {
+        "name": "keystore",
+        "type": "de7d4029-0f5b-41c8-ae7e-f6c023a02b33",
+        "unique": "e746ea12-fca9-a834-228a-e68fd7e49907",
+        "first_lba": 256,
+        "last_lba": 383,
+        "sectors": 128,
+        "gib": 0.00048828125
+      },
+      {
+        "name": "frp",
+        "type": "91b72d4d-71e0-4cbf-9b8e-236381cff17a",
+        "unique": "9a715637-e8f3-8821-872d-c3fa4426dc99",
+        "first_lba": 384,
+        "last_lba": 511,
+        "sectors": 128,
+        "gib": 0.00048828125
+      },
+      {
+        "name": "countrycode",
+        "type": "ae74a94e-a7d5-4a73-87c7-2a624e5c2733",
+        "unique": "2809e039-07e5-d117-555d-bccd718a5245",
+        "first_lba": 512,
+        "last_lba": 1023,
+        "sectors": 512,
+        "gib": 0.001953125
+      },
+      {
+        "name": "misc",
+        "type": "82acc91f-357c-4a68-9c8f-689e1b1a23a1",
+        "unique": "dde9f4b4-f421-8f55-ec19-6a7210bda0f7",
+        "first_lba": 1024,
+        "last_lba": 2047,
+        "sectors": 1024,
+        "gib": 0.00390625
+      },
+      {
+        "name": "bk05",
+        "type": "148a567d-d92f-4e05-b2d0-d425171c07db",
+        "unique": "1f63d060-2e67-1348-b658-30f6ce42a7b7",
+        "first_lba": 2048,
+        "last_lba": 4095,
+        "sectors": 2048,
+        "gib": 0.0078125
+      },
+      {
+        "name": "logfs",
+        "type": "bc0330eb-3410-4951-a617-03898dbe3372",
+        "unique": "1358084a-c2b4-647c-2d97-51198cd7814c",
+        "first_lba": 4096,
+        "last_lba": 6143,
+        "sectors": 2048,
+        "gib": 0.0078125
+      },
+      {
+        "name": "ffu",
+        "type": "7c7e2b25-d52c-4829-ba6e-76408df1b3cf",
+        "unique": "bea2bf4b-9af1-a032-deb9-061ed42bb841",
+        "first_lba": 6144,
+        "last_lba": 8191,
+        "sectors": 2048,
+        "gib": 0.0078125
+      },
+      {
+        "name": "devinfo",
+        "type": "65addcf4-0c5c-4d9a-ac2d-d90b5cbfcd03",
+        "unique": "82577299-8e2a-8c23-84e5-b8d939b9ce16",
+        "first_lba": 8192,
+        "last_lba": 12287,
+        "sectors": 4096,
+        "gib": 0.015625
+      },
+      {
+        "name": "metadata",
+        "type": "988a98c9-2910-4123-aaec-1cf6b1bc28f9",
+        "unique": "0c1b15e0-3075-f860-39c3-f9a74f196c31",
+        "first_lba": 12288,
+        "last_lba": 28671,
+        "sectors": 16384,
+        "gib": 0.0625
+      },
+      {
+        "name": "mtdblk",
+        "type": "765d015e-f055-4f21-a741-74914a7a924d",
+        "unique": "79465e5d-528c-f6c9-bfc4-cb361cfb7aac",
+        "first_lba": 28672,
+        "last_lba": 36863,
+        "sectors": 8192,
+        "gib": 0.03125
+      },
+      {
+        "name": "blackbox",
+        "type": "048e9437-3c11-4ed5-a9c1-2c3f42e1383a",
+        "unique": "df56d945-6030-9217-1a12-cef9f655e211",
+        "first_lba": 36864,
+        "last_lba": 76287,
+        "sectors": 39424,
+        "gib": 0.150390625
+      },
+      {
+        "name": "oops",
+        "type": "c549751f-0a51-4334-a85e-7d3f4fdb3127",
+        "unique": "926424af-29c6-6858-2e43-36c387870521",
+        "first_lba": 76288,
+        "last_lba": 80383,
+        "sectors": 4096,
+        "gib": 0.015625
+      },
+      {
+        "name": "rawdump",
+        "type": "66c9b323-f7fc-48b6-bf96-6f32e335a428",
+        "unique": "ca4f1093-56be-0135-24f5-308869629f84",
+        "first_lba": 80384,
+        "last_lba": 157183,
+        "sectors": 76800,
+        "gib": 0.29296875
+      },
+      {
+        "name": "bk010",
+        "type": "18e5ca2f-a642-488b-82d3-96e444258252",
+        "unique": "4153e287-7ad6-5f51-fad9-281a4f5ae4b7",
+        "first_lba": 157184,
+        "last_lba": 163839,
+        "sectors": 6656,
+        "gib": 0.025390625
+      },
+      {
+        "name": "vbmeta_system_a",
+        "type": "1344859d-3a6a-4c14-a316-9e696b3a5400",
+        "unique": "5ef81ccf-5638-a52f-a779-237cb1f55dc7",
+        "first_lba": 163840,
+        "last_lba": 163871,
+        "sectors": 32,
+        "gib": 0.0001220703125
+      },
+      {
+        "name": "vbmeta_system_b",
+        "type": "fe3ab853-5b66-4d4a-bf85-8d90af1c2c4a",
+        "unique": "342c4a21-6bbe-d5f1-a247-e6ee48ebb232",
+        "first_lba": 163872,
+        "last_lba": 163903,
+        "sectors": 32,
+        "gib": 0.0001220703125
+      },
+      {
+        "name": "mem",
+        "type": "421884ed-c87b-4e42-8a93-dba45eff4f5c",
+        "unique": "c2f2b782-b443-6000-96b5-c9f7da381963",
+        "first_lba": 163904,
+        "last_lba": 164927,
+        "sectors": 1024,
+        "gib": 0.00390625
+      },
+      {
+        "name": "opconfig",
+        "type": "6690b4ce-70e9-4817-b9f1-25d64d888357",
+        "unique": "28d13034-afa4-aaa4-e2bf-a016a49d6534",
+        "first_lba": 164928,
+        "last_lba": 170047,
+        "sectors": 5120,
+        "gib": 0.01953125
+      },
+      {
+        "name": "mbnconfig",
+        "type": "d96aa8fc-3b97-d9e6-1447-95a39ca79ec3",
+        "unique": "dfc88721-b6db-1ba3-3a3c-eaae1d46e923",
+        "first_lba": 170048,
+        "last_lba": 178239,
+        "sectors": 8192,
+        "gib": 0.03125
+      },
+      {
+        "name": "rescue",
+        "type": "5594c694-c871-4b5f-90b1-690a6f68e0f7",
+        "unique": "b68db33c-a699-c061-c281-36410b8b032f",
+        "first_lba": 178240,
+        "last_lba": 211007,
+        "sectors": 32768,
+        "gib": 0.125
+      },
+      {
+        "name": "super",
+        "type": "89a12de1-5e41-4cb3-8b4c-b1441eb5da38",
+        "unique": "75208227-d44f-3e2f-aa3f-b1a2b59f1fc4",
+        "first_lba": 211008,
+        "last_lba": 3094591,
+        "sectors": 2883584,
+        "gib": 11.0
+      },
+      {
+        "name": "userdata",
+        "type": "1b81e7e6-f50d-419b-a739-2aeef8da3335",
+        "unique": "b5014d40-3e49-46ba-7095-7a1904c5d685",
+        "first_lba": 137312320,
+        "last_lba": 257745914,
+        "sectors": 120433595,
+        "gib": 459.4177055358887
+      },
+      {
+        "name": "macos",
+        "type": "7c3457ef-0000-11aa-aa11-00306543ecac",
+        "unique": "0793600e-a625-5abe-a1bb-f47ea48e4874",
+        "first_lba": 3094592,
+        "last_lba": 137312319,
+        "sectors": 134217728,
+        "gib": 512.0
+      }
+    ]
+  },
+  "rollback": {
+    "main_sha256": "91d9faa206bd94906b42b532287f7a31a3025bcca98708697cc5ab0544e4ebc7",
+    "backup_sha256": "c841efa61fcbf2eac473b046b8bb6ef53a4ade45005c88d6d425b3b065dc520b",
+    "both_sha256": "1a311cf96b7480f2e8d9839776300b94b62c6d52969f08624493a6297b0435d8",
+    "entries_crc32": "0xa692a436",
+    "partitions": [
+      {
+        "name": "switch",
+        "type": "6a4afef7-0d3f-453a-8a48-6373f67ffff0",
+        "unique": "0608930b-5254-c283-9569-78670a8754c1",
+        "first_lba": 6,
+        "last_lba": 7,
+        "sectors": 2,
+        "gib": 7.62939453125e-06
+      },
+      {
+        "name": "ssd",
+        "type": "2c86e742-745e-4fdd-bfd8-b6a7ac638772",
+        "unique": "8a026990-2925-86c9-5d98-ccb27066e4bc",
+        "first_lba": 8,
+        "last_lba": 15,
+        "sectors": 8,
+        "gib": 3.0517578125e-05
+      },
+      {
+        "name": "dbg",
+        "type": "7b00b63b-db10-4a44-b544-14d344f55dac",
+        "unique": "27423894-a78a-702d-8392-cd43a8132f06",
+        "first_lba": 16,
+        "last_lba": 23,
+        "sectors": 8,
+        "gib": 3.0517578125e-05
+      },
+      {
+        "name": "bk01",
+        "type": "60cc1090-1ff1-4329-9fba-7aa104f27f2b",
+        "unique": "67bda228-8df0-731d-a80a-dcffeb468aee",
+        "first_lba": 24,
+        "last_lba": 31,
+        "sectors": 8,
+        "gib": 3.0517578125e-05
+      },
+      {
+        "name": "bk02",
+        "type": "a2c69630-8bb1-4a8c-9d9f-38ab1d15c06c",
+        "unique": "2671a326-e586-a749-440f-454a171f60dc",
+        "first_lba": 32,
+        "last_lba": 63,
+        "sectors": 32,
+        "gib": 0.0001220703125
+      },
+      {
+        "name": "bk03",
+        "type": "53e5b8de-c6a6-4767-875f-6b72ecbed0b0",
+        "unique": "04c60d7e-26a2-45cf-6bad-ca5774462c9f",
+        "first_lba": 64,
+        "last_lba": 127,
+        "sectors": 64,
+        "gib": 0.000244140625
+      },
+      {
+        "name": "bk04",
+        "type": "30aebf41-c0db-4f61-b467-c454efbe20c4",
+        "unique": "6d72718c-c49f-0842-083c-696cec277224",
+        "first_lba": 128,
+        "last_lba": 255,
+        "sectors": 128,
+        "gib": 0.00048828125
+      },
+      {
+        "name": "keystore",
+        "type": "de7d4029-0f5b-41c8-ae7e-f6c023a02b33",
+        "unique": "e746ea12-fca9-a834-228a-e68fd7e49907",
+        "first_lba": 256,
+        "last_lba": 383,
+        "sectors": 128,
+        "gib": 0.00048828125
+      },
+      {
+        "name": "frp",
+        "type": "91b72d4d-71e0-4cbf-9b8e-236381cff17a",
+        "unique": "9a715637-e8f3-8821-872d-c3fa4426dc99",
+        "first_lba": 384,
+        "last_lba": 511,
+        "sectors": 128,
+        "gib": 0.00048828125
+      },
+      {
+        "name": "countrycode",
+        "type": "ae74a94e-a7d5-4a73-87c7-2a624e5c2733",
+        "unique": "2809e039-07e5-d117-555d-bccd718a5245",
+        "first_lba": 512,
+        "last_lba": 1023,
+        "sectors": 512,
+        "gib": 0.001953125
+      },
+      {
+        "name": "misc",
+        "type": "82acc91f-357c-4a68-9c8f-689e1b1a23a1",
+        "unique": "dde9f4b4-f421-8f55-ec19-6a7210bda0f7",
+        "first_lba": 1024,
+        "last_lba": 2047,
+        "sectors": 1024,
+        "gib": 0.00390625
+      },
+      {
+        "name": "bk05",
+        "type": "148a567d-d92f-4e05-b2d0-d425171c07db",
+        "unique": "1f63d060-2e67-1348-b658-30f6ce42a7b7",
+        "first_lba": 2048,
+        "last_lba": 4095,
+        "sectors": 2048,
+        "gib": 0.0078125
+      },
+      {
+        "name": "logfs",
+        "type": "bc0330eb-3410-4951-a617-03898dbe3372",
+        "unique": "1358084a-c2b4-647c-2d97-51198cd7814c",
+        "first_lba": 4096,
+        "last_lba": 6143,
+        "sectors": 2048,
+        "gib": 0.0078125
+      },
+      {
+        "name": "ffu",
+        "type": "7c7e2b25-d52c-4829-ba6e-76408df1b3cf",
+        "unique": "bea2bf4b-9af1-a032-deb9-061ed42bb841",
+        "first_lba": 6144,
+        "last_lba": 8191,
+        "sectors": 2048,
+        "gib": 0.0078125
+      },
+      {
+        "name": "devinfo",
+        "type": "65addcf4-0c5c-4d9a-ac2d-d90b5cbfcd03",
+        "unique": "82577299-8e2a-8c23-84e5-b8d939b9ce16",
+        "first_lba": 8192,
+        "last_lba": 12287,
+        "sectors": 4096,
+        "gib": 0.015625
+      },
+      {
+        "name": "metadata",
+        "type": "988a98c9-2910-4123-aaec-1cf6b1bc28f9",
+        "unique": "0c1b15e0-3075-f860-39c3-f9a74f196c31",
+        "first_lba": 12288,
+        "last_lba": 28671,
+        "sectors": 16384,
+        "gib": 0.0625
+      },
+      {
+        "name": "mtdblk",
+        "type": "765d015e-f055-4f21-a741-74914a7a924d",
+        "unique": "79465e5d-528c-f6c9-bfc4-cb361cfb7aac",
+        "first_lba": 28672,
+        "last_lba": 36863,
+        "sectors": 8192,
+        "gib": 0.03125
+      },
+      {
+        "name": "blackbox",
+        "type": "048e9437-3c11-4ed5-a9c1-2c3f42e1383a",
+        "unique": "df56d945-6030-9217-1a12-cef9f655e211",
+        "first_lba": 36864,
+        "last_lba": 76287,
+        "sectors": 39424,
+        "gib": 0.150390625
+      },
+      {
+        "name": "oops",
+        "type": "c549751f-0a51-4334-a85e-7d3f4fdb3127",
+        "unique": "926424af-29c6-6858-2e43-36c387870521",
+        "first_lba": 76288,
+        "last_lba": 80383,
+        "sectors": 4096,
+        "gib": 0.015625
+      },
+      {
+        "name": "rawdump",
+        "type": "66c9b323-f7fc-48b6-bf96-6f32e335a428",
+        "unique": "ca4f1093-56be-0135-24f5-308869629f84",
+        "first_lba": 80384,
+        "last_lba": 157183,
+        "sectors": 76800,
+        "gib": 0.29296875
+      },
+      {
+        "name": "bk010",
+        "type": "18e5ca2f-a642-488b-82d3-96e444258252",
+        "unique": "4153e287-7ad6-5f51-fad9-281a4f5ae4b7",
+        "first_lba": 157184,
+        "last_lba": 163839,
+        "sectors": 6656,
+        "gib": 0.025390625
+      },
+      {
+        "name": "vbmeta_system_a",
+        "type": "1344859d-3a6a-4c14-a316-9e696b3a5400",
+        "unique": "5ef81ccf-5638-a52f-a779-237cb1f55dc7",
+        "first_lba": 163840,
+        "last_lba": 163871,
+        "sectors": 32,
+        "gib": 0.0001220703125
+      },
+      {
+        "name": "vbmeta_system_b",
+        "type": "fe3ab853-5b66-4d4a-bf85-8d90af1c2c4a",
+        "unique": "342c4a21-6bbe-d5f1-a247-e6ee48ebb232",
+        "first_lba": 163872,
+        "last_lba": 163903,
+        "sectors": 32,
+        "gib": 0.0001220703125
+      },
+      {
+        "name": "mem",
+        "type": "421884ed-c87b-4e42-8a93-dba45eff4f5c",
+        "unique": "c2f2b782-b443-6000-96b5-c9f7da381963",
+        "first_lba": 163904,
+        "last_lba": 164927,
+        "sectors": 1024,
+        "gib": 0.00390625
+      },
+      {
+        "name": "opconfig",
+        "type": "6690b4ce-70e9-4817-b9f1-25d64d888357",
+        "unique": "28d13034-afa4-aaa4-e2bf-a016a49d6534",
+        "first_lba": 164928,
+        "last_lba": 170047,
+        "sectors": 5120,
+        "gib": 0.01953125
+      },
+      {
+        "name": "mbnconfig",
+        "type": "d96aa8fc-3b97-d9e6-1447-95a39ca79ec3",
+        "unique": "dfc88721-b6db-1ba3-3a3c-eaae1d46e923",
+        "first_lba": 170048,
+        "last_lba": 178239,
+        "sectors": 8192,
+        "gib": 0.03125
+      },
+      {
+        "name": "rescue",
+        "type": "5594c694-c871-4b5f-90b1-690a6f68e0f7",
+        "unique": "b68db33c-a699-c061-c281-36410b8b032f",
+        "first_lba": 178240,
+        "last_lba": 211007,
+        "sectors": 32768,
+        "gib": 0.125
+      },
+      {
+        "name": "super",
+        "type": "89a12de1-5e41-4cb3-8b4c-b1441eb5da38",
+        "unique": "75208227-d44f-3e2f-aa3f-b1a2b59f1fc4",
+        "first_lba": 211008,
+        "last_lba": 3094591,
+        "sectors": 2883584,
+        "gib": 11.0
+      },
+      {
+        "name": "userdata",
+        "type": "1b81e7e6-f50d-419b-a739-2aeef8da3335",
+        "unique": "b5014d40-3e49-46ba-7095-7a1904c5d685",
+        "first_lba": 3094592,
+        "last_lba": 257745914,
+        "sectors": 254651323,
+        "gib": 971.4177055358887
+      }
+    ]
+  }
+}

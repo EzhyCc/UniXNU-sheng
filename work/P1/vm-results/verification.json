@@ -1,0 +1,11 @@
+{
+  "bytes": 143966208,
+  "sha256": "f1e3d87ac0ab421dd4f99ba5a0db121acda70136e66ce27537d66d5258eb84c2",
+  "entries": 80,
+  "symbols": {
+    "_bootstrap_pagetables": "0xfffffff007ddb000",
+    "_avail_end": "0xfffffff007e0b000"
+  },
+  "table_bytes": 196608,
+  "pages": 48
+}

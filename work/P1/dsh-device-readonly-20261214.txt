@@ -1,0 +1,79 @@
+DSH 平板只读基线记录
+日期：2026-12-14（Asia/Shanghai）
+来源：用户从当前平板 macOS 终端粘贴；DSH 未直接连接设备，未执行写入或重启。
+
+===== 原始输出 =====
+ProductName:        macOS
+ProductVersion:        27.3
+BuildVersion:        26C5035r
+Darwin <TABLET_LAN_IP> 25.5.0 Darwin Kernel Version 25.5.0: Sun Dec 13 09:14:00 PST 2026; ezhy:ios-obj/DEVELOPMENT_ARM64_BCM2837 arm64
+hw.model: Mac17,11
+hw.memsize: 11128602624
+kern.unixnu_power_mode: 1
+kern.boot_payload_memory: window 0x8c0004000+0x240000000 usable 0x240000000 image 0xaeb8000 kernel 0x894c000 | PackedRAMDisk 0x8c8956000+0x14e2090 | TrustCache 0x8c9e39000+0x6e45c | GpuAddon 0x8c9ea8000+0x100e650 | RootPolicies 0x8caeb8000+0x6b0 | freed 19772 pages, dropped 1 calls 0x0 bytes | loader disk 0xb355f000+0x4aa0200 type 0 state 1 usable 0x0 | loader initrd 0xc98e8018+0x14e2090 type 4 state 3 usable 0x0
+  |   "darwinboot-memory-outside" = <000048810000000000005800000000000000a4810000000000001c00000000000000f2810000000000006e000000000000008082000000000000801800000000000008a3000000000000a001000000000000a9a4000000000000570200000000000000a8000000000000350b00000000000044b30000000000001100000000000000b0ba000000000000de0e000000000000d0cc000000000000300300000000000001d0000000000000cf04000000000000cbe7000000000000b517000000000000e0ff00000000000020000000000000000080080000000000703800000000000090b8080000000000e00100000000000001000b0000000000ffff00000000>
+  |   "darwinboot-memory-size" = <0000004002000000>
+  |   "darwinboot-memory-outside-kept" = <000000d000000000000001000000000000000000080000000000000003000000>
+  |   "darwinboot-memory-floor" = <000000c008000000>
+  |   "darwinboot-memory-excluded" = <0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000>
+  +-o memory-map  <class IOService, id 0x100000102, !registered, !matched, active, busy 0, retain 4>
+  |     "name" = <"memory-map">
+      "unique-model" = <"K114cAP">
+      "model" = <"J120AP">
+/dev/disk0 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:                                                   +2.9 GB     disk0
+
+/dev/disk1 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:                                                   +225.5 GB   disk1
+
+/dev/disk2 (synthesized):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      APFS Container Scheme -                      +225.5 GB   disk2
+                                 Physical Store disk1
+   1:                APFS Volume Data                    9.1 GB     disk2s1
+
+/dev/disk3 (synthesized):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      APFS Container Scheme -                      +2.9 GB     disk3
+                                 Physical Store disk0
+   1:                APFS Volume FizzSeedUpdate26C503... 2.8 GB     disk3s1
+
+/dev/disk4 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:                                                   +54.5 MB    disk4
+
+/dev/disk5 (synthesized):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      APFS Container Scheme -                      +54.5 MB    disk5
+                                 Physical Store disk4
+   1:                APFS Volume AppCryptex              43.3 MB    disk5s1
+
+/dev/disk6 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:                                                   +14.5 GB    disk6
+
+/dev/disk7 (synthesized):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      APFS Container Scheme -                      +14.5 GB    disk7
+                                 Physical Store disk6
+   1:                APFS Volume Macintosh HD            13.9 GB    disk7s1
+
+/dev/disk8 (disk image):
+   #:                       TYPE NAME                    SIZE       IDENTIFIER
+   0:      GUID_partition_scheme                        +1.1 GB     disk8
+   1:                  Apple_HFS 网易云音乐              939.5 MB   disk8s1
+
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk2s1   210Gi   8.5Gi   201Gi     5%     75k  2.1G    0%   /System/Volumes/Data
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=7209059)	98%; charged; 0:00 remaining present: true
+===== 原始输出结束 =====
+
+补充证据：用户另提供“关于本机”截图，归档为 work/P1/dsh-about-20261214.jpg。
+文件大小 118528 字节；SHA256 8069ef0fd994134ca44cd95564b9ceddfd0ebfde27340c0942bea1ad5bdd3e9f。
+截图要点：macOS Golden Gate 27.3 Beta (26C5035r)，内存 10.36 GB，“芯片”字段为空；
+名称 MacBook Pro，内置 PROLED XDR Display 12 英寸 3048x2032；
+储存空间总量 225.49 GB、可用 217.9 GB，条目名 FizzSeedUpdate26C5035r.arm64eSystemCryptex；
+菜单栏显示 Wi-Fi、AC 充电、输入源“拼”；左侧为“登录 Apple 账户”。

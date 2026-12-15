@@ -1,0 +1,13 @@
+{
+  "file": "vendor_boot-gptsurvey.img",
+  "bytes": 100663296,
+  "sha256": "3c14e6ed39c29293a89358a138a0eda465171cc6efd8e5a621df6dadbab4d325",
+  "base_sha256": "41714c0af51700cce5390fe1766dcc3a206258591924264a485faff4f5efa567",
+  "kernel_sha256": "d2de0593f37be7922ebeed0e1db388e9d00612213ed4d1ee2b4fa4f4f0f1a8b6",
+  "adt_sha256": "0491089dcd0e0ff7dd485340c702e234b350b798301d7e095754579aa88d67c8",
+  "seed_sha256": "5f4b461f02c7bdda944d4b68e390f60a54511d9e3cf3f525d12696c0fd1f2d4a",
+  "menu_title": "14G GPT Survey K-39612E4C",
+  "args_added": "native-ufs-probe=9",
+  "device_write_done": false,
+  "note": "Diagnostic vendor_boot: UFS probe level 9 is read-only and panics after printing LUN0 GPT header and entries; no data/GPT write."
+}

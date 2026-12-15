@@ -1,0 +1,41 @@
+Candidate DarwinBoot bound check (local baseline -> 0x400000000ULL = 16 GiB)
+
+DarwinBoot.candidate.efi:	file format coff-arm64
+
+Disassembly of section .text:
+
+0000000000001000 <.text>:
+    43ac: 8b080320     	add	x0, x25, x8
+    43b0: 9400090f     	bl	0x67ec <.text+0x57ec>
+    43b4: aa0003e8     	mov	x8, x0
+    43b8: 92c00089     	mov	x9, #-0x400000001       // =-17179869185
+    43bc: b25ee7ea     	mov	x10, #-0x3f0000001      // =-16911433729
+    43c0: 8b090109     	add	x9, x8, x9
+    43c4: 2a1f03e0     	mov	w0, wzr
+    43c8: f9000268     	str	x8, [x19]
+    43cc: eb0a013f     	cmp	x9, x10
+    43d0: 54ffda23     	b.lo	0x3f14 <.text+0x2f14>
+    43d4: 92405108     	and	x8, x8, #0x1fffff
+    43d8: b5ffd9e8     	cbnz	x8, 0x3f14 <.text+0x2f14>
+
+Baseline DarwinBoot bound check (0x240000000ULL = 9 GiB)
+
+DarwinBoot.baseline.efi:	file format coff-arm64
+
+Disassembly of section .text:
+
+0000000000001000 <.text>:
+    43ac: 8b080320     	add	x0, x25, x8
+    43b0: 94000911     	bl	0x67f4 <.text+0x57f4>
+    43b4: 92a80009     	mov	x9, #-0x40000001        // =-1073741825
+    43b8: aa0003e8     	mov	x8, x0
+    43bc: 92a6000a     	mov	x10, #-0x30000001       // =-805306369
+    43c0: f2dfffa9     	movk	x9, #0xfffd, lsl #32
+    43c4: f2dfffaa     	movk	x10, #0xfffd, lsl #32
+    43c8: 2a1f03e0     	mov	w0, wzr
+    43cc: 8b090109     	add	x9, x8, x9
+    43d0: f9000268     	str	x8, [x19]
+    43d4: eb0a013f     	cmp	x9, x10
+    43d8: 54ffd9e3     	b.lo	0x3f14 <.text+0x2f14>
+    43dc: 92405108     	and	x8, x8, #0x1fffff
+    43e0: b5ffd9a8     	cbnz	x8, 0x3f14 <.text+0x2f14>

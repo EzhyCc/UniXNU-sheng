@@ -1,0 +1,73 @@
+{
+  "task": "EZHY-002",
+  "candidate": "EZHY-002-MEM14-HIGHBANK-02",
+  "status": "device_booted_memory_capacity_verified_stability_pending",
+  "date": "2026-12-15",
+  "device": "sheng",
+  "hardware_verified": false,
+  "flashed": true,
+  "hardware_observed": {
+    "booted_to_desktop": true,
+    "ui_memory_gb": 15.22,
+    "hw_memsize_bytes": 16344924160,
+    "hw_memsize_gib": 15.2223968506,
+    "window": "0x880000400+0x380000000",
+    "usable": "0x37a4fc000",
+    "usable_gib": 13.9111175537,
+    "chip_ui": "Qualcomm Snapdragon 8 Gen 2",
+    "reboot_memsize_persisted": true,
+    "stress_10gib_completed": true,
+    "intermittent_touch_observation": "One boot after a normal restart lost touch; the following restart recovered it. User decided not to actively retest; record as a suspicion and investigate if it recurs.",
+    "long_term_stability_verified": false
+  },
+  "purpose": "Expose the 0xb00000000..0xc00000000 high 4 GiB bank through the UEFI memory map; keep the already-booted 14 GiB ADT and 48-page kernel unchanged",
+  "diagnosis_from_previous_candidate": {
+    "hw_memsize": 12049956864,
+    "hw_memsize_gib": 11.2223968506,
+    "window": "0x880000400+0x380000000",
+    "usable": "0x27a4fc000",
+    "usable_gib": 9.9111175537,
+    "excluded_gib": 4.0888824463,
+    "window_outside_gib": 1.3112792969,
+    "adt_memory_size": "0x380000000",
+    "adt_memory_floor": "0x880000000",
+    "finding": "MemoryMapLib.c caps dynamic free-range addition at 0xb00000000, dropping the final 4 GiB of the 16 GB bank; change cap to 0xc00000000"
+  },
+  "sources": {
+    "UEFI_worktree": "/root/sheng/dsh-worktrees/EZHY-002-uefi-high",
+    "UEFI_branch": "dsh/EZHY-002-highbank",
+    "UEFI_Head": "1f116c586fddd35162da7ecb3cf391cdc64bc436",
+    "memory_worktree": "/root/sheng/dsh-worktrees/EZHY-002-memory14",
+    "memory_branch": "dsh/EZHY-002-memory14",
+    "memory_Head": "77b6ba9f91412f4956ebbbb089c567cbd88dbff8",
+    "device_hm_Head": "25d8b33d33b6cc6dc2d2e89f2f6f9289558c9116",
+    "changed_file": "Platforms/Xiaomi/shengPkg/Library/MemoryMapLib/MemoryMapLib.c",
+    "change": "MIN(Free[I].End, 0xb00000000ULL) -> MIN(Free[I].End, 0xc00000000ULL)"
+  },
+  "artifacts": {
+    "SILICIUM_UEFI.fd": {
+      "bytes": 3145728,
+      "sha256": "a5dd57310b876dc4a362aefd02847e5ca187ec28b34ef816daa6ac486c57caaf"
+    },
+    "boot-loader-v4.img": {
+      "bytes": 1191936,
+      "sha256": "e7359c68eb10858c184d85cb3bdcdd94dbc2e1a304e13396ef9716ff25fc5c5d",
+      "container": "Android boot header v4",
+      "ramdisk_bytes": 0
+    },
+    "highbank-memory-map.patch": {
+      "sha256": "df694d91639c2a99fe68e2bc9432629ce481477a667065a4ae4ca4ced83f88d1"
+    }
+  },
+  "checks": {
+    "firmware_build": "pass; see firmware-build.log",
+    "darwinboot_text_unchanged_vs_candidate14": true,
+    "dtb_sha256": "0a3aaa89d22afac2d4f8b6e231457625b665e7fc33c3062ab1b94079104fda0c",
+    "boot_image_contains_new_fd": true,
+    "vendor_boot_unchanged": "current candidate14 vendor_boot remains installed; use ../candidate14/vendor_boot-14G-39612E4C.img if a reflash is needed",
+    "hardware_booted": true,
+    "memory_capacity_observed": "15.22 GiB UI; hw.memsize=16344924160; usable rose by exactly 4 GiB",
+    "reboot_stress_and_io_validation": "pending"
+  },
+  "rollback": "../candidate14/boot-loader-v4.img (SHA256 aebcd95eee7f6f9e1029aefe36b05582bfde5014df9055ec28eb2cb0e31598c3) and/or ../candidate14/vendor_boot-14G-39612E4C.img"
+}

@@ -1,0 +1,22 @@
+{
+  "vendor_boot_bytes": 100663296,
+  "vendor_boot_sha256": "41714c0af51700cce5390fe1766dcc3a206258591924264a485faff4f5efa567",
+  "kernel_sha256": "d2de0593f37be7922ebeed0e1db388e9d00612213ed4d1ee2b4fa4f4f0f1a8b6",
+  "kernel_pages": 48,
+  "fileset_entries": 80,
+  "kernel_hmac": "pass",
+  "adt_sha256": "0491089dcd0e0ff7dd485340c702e234b350b798301d7e095754579aa88d67c8",
+  "adt_memory_size": "0x380000000",
+  "adt_memory_floor": "0x880000000",
+  "menu_title": "14G Window K-39612E4C",
+  "kernel_args": "-v vc-text=1 debug=0x14e kt_fixed_zones=120 -no_slto_panic use_contiguous_hint=0 native-source-storage=1 native-ufs-root=1 offline-mobile-graphics-load=1 offline-mobile-graphics-client=1 offline-legacy-register=1 offline-legacy-gop=1 offline-legacy-unit-scale=2 offline-legacy-pm=1 offline-legacy-validate=1 offline-legacy-transfer=1 offline-legacy-phase=4 offline-key-events=1 aks=1 aks-sls=3 offline-hid-input=1 offline-hid-home=1 touch=4 touch-hid=1 touch-pen=1 buttons=1 keyboard=1 log=1 smp=1 armcpu-spi-ipi=1 armcpu-self-ipi=1 data-persist=2 backlight=1 cpufreq=4 dpu-scanout=2 no-lc=1 vsync=120 usb=1 adsp=2 audio=4 wifi=5 apfs-boot-shim=1 ethernet=1 bluetooth=1 fb-half=2 gpu-power=9 gpu-metal=1 fb-gpu=1 fb-bgra=1 gpu-dcvs=1 gpu-addon=1 timebase-hz=24000000 ca-triple-buffer=1 uefi-watchdog=1 vm_compression_limit=655360 ci-mps=0",
+  "boot_loader_bytes": 1191936,
+  "boot_loader_sha256": "aebcd95eee7f6f9e1029aefe36b05582bfde5014df9055ec28eb2cb0e31598c3",
+  "boot_header_version": 4,
+  "boot_ramdisk_bytes": 0,
+  "embedded_fd_sha256": "3eee01f2be594d62fbb978c58c897b1a2f62d2e954c5c466f3fb0b8942264117",
+  "embedded_loader_sha256": "bcc9db77b2c18c6219a95d136be2b1aaea4443a6905110f4a8dd6a7b85fa230d",
+  "dtb_bytes": 140058,
+  "dtb_sha256": "0a3aaa89d22afac2d4f8b6e231457625b665e7fc33c3062ab1b94079104fda0c",
+  "hardware_verified": false
+}

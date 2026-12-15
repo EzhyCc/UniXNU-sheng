@@ -1,0 +1,15 @@
+{
+  "file": "vendor_boot-14G-39612E4C.img",
+  "bytes": 100663296,
+  "sha256": "41714c0af51700cce5390fe1766dcc3a206258591924264a485faff4f5efa567",
+  "kernel_sha256": "d2de0593f37be7922ebeed0e1db388e9d00612213ed4d1ee2b4fa4f4f0f1a8b6",
+  "kernel_crc32": "39612E4C",
+  "kernel_bootstrap_pages": 48,
+  "owned_memory_size": "0x380000000",
+  "owned_memory_floor": "0x880000000",
+  "ramdisk_bytes": 76004744,
+  "base_vendor_boot_sha256": "ae98be6925fcfa5a6ee45cd61b557d13e3c8591e2aea4700cbd7b2bb69b422a5",
+  "menu_title": "14G Window K-39612E4C",
+  "data_seed_sha256": "5f4b461f02c7bdda944d4b68e390f60a54511d9e3cf3f525d12696c0fd1f2d4a",
+  "hardware_verified": false
+}
