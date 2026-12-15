@@ -93,3 +93,5 @@
 - 新 `vendor_boot` 已刷入 `vendor_boot_a`（log `device/flash-vendor_boot_1tb-20261215.log`）。当前 GPT 仍是原始表，新 GPT 将由首启内核写入。
 - VM 因内存释放已停止；WSL 已关闭。`fastboot` 仍识别设备 `d48878fe`，当前槽 `a`，未重启。
 - 【历史，已作废】此路线当时等待首启 UEFI 菜单；现行状态见文件顶部“2026-12-15 12:00 当前状态”。
+
+- 00:35 更新当前问题：Safari 打开 `xfltd.org` 后整机卡死；已强制重启回 P1 fastmenu。SSH 恢复后采样显示 WindowServer 91.3% CPU，`sample WindowServer` 堆栈在 `CA::OGL::render_layers` ↔ `ImagingNode::render` ↔ `LayerNode::apply` 极深递归；Safari 13.7%、WebContent 22.3%。`pkill -x Safari` 后 WindowServer 0.7%，系统恢复。无 kernel panic；现场有 `spindump-2026-12-15-080914.ips` 和 `shutdown_stall_...075312`。此项作为 Safari/WindowServer CoreAnimation 问题单独跟踪，和 hybrid 内核启动失败分开；已写入 `docs/CURRENT_ISSUES_20261216.md`、`workbuddy/ISSUES_RESEARCH.md`，供 WorkBuddy 查上游。

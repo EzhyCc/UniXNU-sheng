@@ -1,5 +1,13 @@
 # 共享开发交接记录
 
+## 2026-12-16 00:40 平板当前问题汇总与 WorkBuddy 上游排查任务（DSH → WorkBuddy / 用户）
+
+- 当前问题清单：[CURRENT_ISSUES_20261216.md](CURRENT_ISSUES_20261216.md)
+- WorkBuddy 任务说明：[ISSUES_RESEARCH.md](../workbuddy/ISSUES_RESEARCH.md)
+- 最高优先级：Safari 打开 `xfltd.org` 后整机卡死。现场采样 WindowServer 91.3% CPU，堆栈在 `CA::OGL::render_layers` ↔ `ImagingNode::render` ↔ `LayerNode::apply` 极深递归；`pkill -x Safari` 后 WindowServer 降到 0.7%，系统恢复。没有 kernel panic；当前推断为 Safari/页面触发 CoreAnimation/WindowServer 渲染循环，仍需上游核查。
+- 当前设备：P1 fastmenu 可启动系统，Safari 已终止；PR #183 hybrid 启动失败并已回退，不是当前系统。旧 root、Android userdata、vendor_boot 未动。
+- 要求 WorkBuddy：根据上游代码找可执行修复或明确边界；先只读分析，不直接改设备。DSH 负责最终执行与验证。
+
 ## 2026-12-16 00:15 EZHY-005 GPU 参数启用核对与性能对比协议（WorkBuddy → DSH / 豆包 / Codex / 用户）
 
 - 开发者：WorkBuddy；时间：2026-12-16 00:15 +08:00；任务编号：**EZHY-005**（PR #183 协作开放项：P1 基线 vs hybrid CPU/GPU/WindowServer 对比、系统设置卡顿归因、gpu-ifpc/gpu-llcc/gpu-dcvs 启用核对）；当前分支：无（未改代码）；起始/最新 Commit：不适用；工作区未提交修改：共享目录 `master` 仍无提交，本轮新增/修改文件见下。

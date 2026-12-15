@@ -36,3 +36,7 @@ Open System Settings and reproduce the perceived rendering lag while collecting 
 - Do not run `fastboot`, partition tools or disk-formatting commands from WorkBuddy without the user's explicit instruction.
 - Do not select Initialize in the UniXNU menu.
 - Keep the working fastmenu boot image and old root intact as rollback.
+
+## Current issues to research
+
+See `ISSUES_RESEARCH.md` for the Safari/WindowServer CoreAnimation freeze and PR #183 merge blockers.
