@@ -16,6 +16,8 @@
 | P2 | kShimC 外层菜单启动耗时优化 | TODO | 未认领 | 实机启动到 kShimC 外层菜单超过 20 秒；功能可正常使用，后续分析 kShimC runtime/DTB/UEFI/initrd/打包与启动链并压缩耗时；本轮先记录，不改当前可用镜像 |
 | P0 | Safari/WindowServer CoreAnimation 递归卡死（EZHY-006） | EXECUTION_PARTIAL | WorkBuddy 上游分析；DSH 执行 | 方案已交付 `work/P1/safari-hang/SOLUTION.md`；DSH 已执行 B0+A（见 `work/P1/safari-hang/EXECUTION_20261216.md`）：A1 会话恢复已关，A2/A3 defaults 配置测试后无改善并已回滚；xfltd 页面仍使 WindowServer 持续 65–85%。B2 `ca-triple-buffer=0` 需用户当轮授权后刷写；B3 当前无 `vsync-fixed` 变量 |
 | P1 | PR #183 GPU/显示合并与 GPU 性能验证（协作开放） | OPEN | DSH（主）；WorkBuddy（EZHY-005）、豆包协助 | 详见 `docs/PR183_HANDOFF.md`；**2026-12-15 23:55 hybrid 已刷入但停 UniXNU 菜单未进 macOS，00:02 已回退 fastmenu**（见 `work/P1/gpu-perf/REPORT.md` §1）；必须保留 P1 的 16GB/14G/455G 与旧 root。P1 基线测量与 GPU 参数核对进行中；刷写需用户进入 Fastboot 后执行，保留回退 |
+| P1 | WorkBuddy 平板安装与自读 | IN_PROGRESS | DSH + 用户 | 官方 WorkBuddy Mac ARM64 5.11.3 安装包已定位；平板当前休眠/SSH 不通；唤醒后安装，用户扫码登录，再运行 `workbuddy/collect-tablet-state.sh` |
+| P1 | P1 接入官方 core #346/#366 性能修复 | OPEN | DSH | P1 core `77b6ba9` 确认缺少已合并的 #346（compositor worker scheduling/fence watcher QoS）和 #366（strip DEVELOPMENT/UBSan）；见 `docs/UPSTREAM_AUDIT_20261216.md`；需保留 P1 16GB/14G/455G 与旧 root，先构建/验证再刷写 |
 
 认领时补充实际 `EZHY-XXX` 编号、负责人、起始提交、预计文件、独立输出目录、依赖、日期、证据与交接；不要根据表格行号自动生成项目编号。DSH 已认领下文的 EZHY-001（REVIEW）与 EZHY-002（DEVICE_TEST，12.15 真机已达 15.22 GiB，待压力/重启验收），阶段交付见 `work/P1/upstream366/REPORT.md`、`work/P1/memory16/REPORT.md`；Wi-Fi 慢由接入 agent 认领为 EZHY-003（豆包会话）；WorkBuddy 认领温控/充电为 **EZHY-004**（编号冲突后改号，保留双方记录，见 HANDOFF 2026-12-15 12:20 条目），并认领 PR #183 协作项下的 GPU 性能对比与参数核对为 **EZHY-005**（见 HANDOFF 2026-12-16 00:15 条目）。Codex 独立记录已补入 `collaboration/CODEX.md`（含下午 VM 的 P1 构建成果和 v8 未构建的区分）。
 
