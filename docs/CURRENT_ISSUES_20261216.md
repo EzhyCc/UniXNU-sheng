@@ -57,6 +57,15 @@
 - 重点确认：是否存在上游 compositor/GPU/display 路径补丁、参数或 workaround 能避免这种 CA 递归/极端 CPU；如果是 Apple 私有 SkyLight/QuartzCore bug，请明确给出“无法在 UniXNU 侧修复”的证据，并提出浏览器/页面级规避方案。
 - 交付：上游 commit/文件/行号、最小测试步骤、预期效果、风险与回退；不要直接改设备。
 
+### EZHY-006 执行结果（2026-12-16 00:50 +08:00）
+
+- B0 已读：当前 bootargs 有 `ca-triple-buffer=1`，没有 `vsync-fixed=1`。
+- A1 已做并保留：Safari 会话恢复关闭、`OpenWindows` 删除、`NewWindowBehavior=0`、Develop 菜单开启。
+- A2/A3 已测试后回滚：通过 defaults 关闭 WebGL、GPU Process DOM/Canvas；xfltd 页面仍使 WindowServer 持续 65–85%，普通 apple.com 正常。
+- A4：测试期间 watchdog 在线，未再次发生长时间完全卡死；但页面问题未消除，只是 35 秒后手动终止 Safari。
+- 结论：A 方案暂未形成可宣布的规避；B2（`ca-triple-buffer=0`）尚待用户授权与 Fastboot，B3 当前无变量。
+- 详细记录：`work/P1/safari-hang/EXECUTION_20261216.md`；上游方案：`work/P1/safari-hang/SOLUTION.md`。
+
 ## 2. P1：PR #183 hybrid 首次启动失败，且不是全量 PR
 
 - 已刷入并尝试启动的 hybrid：

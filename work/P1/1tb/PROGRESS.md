@@ -95,3 +95,5 @@
 - 【历史，已作废】此路线当时等待首启 UEFI 菜单；现行状态见文件顶部“2026-12-15 12:00 当前状态”。
 
 - 00:35 更新当前问题：Safari 打开 `xfltd.org` 后整机卡死；已强制重启回 P1 fastmenu。SSH 恢复后采样显示 WindowServer 91.3% CPU，`sample WindowServer` 堆栈在 `CA::OGL::render_layers` ↔ `ImagingNode::render` ↔ `LayerNode::apply` 极深递归；Safari 13.7%、WebContent 22.3%。`pkill -x Safari` 后 WindowServer 0.7%，系统恢复。无 kernel panic；现场有 `spindump-2026-12-15-080914.ips` 和 `shutdown_stall_...075312`。此项作为 Safari/WindowServer CoreAnimation 问题单独跟踪，和 hybrid 内核启动失败分开；已写入 `docs/CURRENT_ISSUES_20261216.md`、`workbuddy/ISSUES_RESEARCH.md`，供 WorkBuddy 查上游。
+
+- 00:50 EZHY-006 方案 A/B0 执行：B0 当前 bootargs 有 `ca-triple-buffer=1`、无 `vsync-fixed=1`。A1 已关闭 Safari 会话恢复并清 `OpenWindows`；A2/A3 通过 defaults 关闭 WebGL、GPU Process DOM/Canvas 后测试，apple.com 正常，但 xfltd 仍持续 65–85% WindowServer CPU；测试结束已回滚这些默认键。A4 用本地 watchdog 受控测试，未再完全卡死，但页面问题仍在，不能视为修复。B2 `ca-triple-buffer=0` 需用户当轮授权；记录 `work/P1/safari-hang/EXECUTION_20261216.md`。

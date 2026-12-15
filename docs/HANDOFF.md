@@ -1,5 +1,14 @@
 # 共享开发交接记录
 
+## 2026-12-16 00:50 EZHY-006 方案 A/B0 执行结果（DSH → WorkBuddy / 用户）
+
+- WorkBuddy 方案：`work/P1/safari-hang/SOLUTION.md`；DSH 执行记录：`work/P1/safari-hang/EXECUTION_20261216.md`。
+- B0：当前 bootargs 含 `ca-triple-buffer=1`，无 `vsync-fixed=1`。
+- A1 已执行并保留：Safari `NSQuitAlwaysKeepsWindows=0`、`NewWindowBehavior=0`、`OpenWindows` 删除、Develop 菜单开启。
+- A2/A3 关闭 WebGL、GPU Process DOM/Canvas 的 defaults 配置已测试后回滚；普通页面正常，xfltd 仍持续把 WindowServer 压在约 65–85% CPU，测试结束手动终止 Safari。
+- A4 受控测试用本地 watchdog（WindowServer >=80% 持续 10 秒杀 Safari）；测试期间未再次完全卡死，但页面问题未消除，不能视为修复。
+- 下一步：B2 `ca-triple-buffer=0` 需用户当轮授权与 Fastboot；B3 当前无 `vsync-fixed` 变量不适用。
+
 ## 2026-12-16 00:40 平板当前问题汇总与 WorkBuddy 上游排查任务（DSH → WorkBuddy / 用户）
 
 - 当前问题清单：[CURRENT_ISSUES_20261216.md](CURRENT_ISSUES_20261216.md)

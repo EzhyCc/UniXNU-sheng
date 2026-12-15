@@ -14,7 +14,7 @@
 | P2 | 账号初始化与手动登录 | BLOCKED | 未认领 | 先在可清空测试 Data 验证，不自动重置现有数据 |
 | 长期 | GPU 加速与应用兼容、双系统切换及稳定性 | TODO | 未认领 | 建立量化和回归标准；不以桌面进入代替日用验收 |
 | P2 | kShimC 外层菜单启动耗时优化 | TODO | 未认领 | 实机启动到 kShimC 外层菜单超过 20 秒；功能可正常使用，后续分析 kShimC runtime/DTB/UEFI/initrd/打包与启动链并压缩耗时；本轮先记录，不改当前可用镜像 |
-| P0 | Safari/WindowServer CoreAnimation 递归卡死 | OPEN | WorkBuddy 上游分析；DSH 执行（编号认领时分配） | 打开 xfltd.org 后整机卡死；WindowServer 91.3% CPU，`CA::OGL::render_layers` 反复递归；终止 Safari 后 0.7%。详见 `docs/CURRENT_ISSUES_20261216.md`，要求先找上游/Apple 侧证据与可执行方案，不盲刷 |
+| P0 | Safari/WindowServer CoreAnimation 递归卡死（EZHY-006） | EXECUTION_PARTIAL | WorkBuddy 上游分析；DSH 执行 | 方案已交付 `work/P1/safari-hang/SOLUTION.md`；DSH 已执行 B0+A（见 `work/P1/safari-hang/EXECUTION_20261216.md`）：A1 会话恢复已关，A2/A3 defaults 配置测试后无改善并已回滚；xfltd 页面仍使 WindowServer 持续 65–85%。B2 `ca-triple-buffer=0` 需用户当轮授权后刷写；B3 当前无 `vsync-fixed` 变量 |
 | P1 | PR #183 GPU/显示合并与 GPU 性能验证（协作开放） | OPEN | DSH（主）；WorkBuddy（EZHY-005）、豆包协助 | 详见 `docs/PR183_HANDOFF.md`；**2026-12-15 23:55 hybrid 已刷入但停 UniXNU 菜单未进 macOS，00:02 已回退 fastmenu**（见 `work/P1/gpu-perf/REPORT.md` §1）；必须保留 P1 的 16GB/14G/455G 与旧 root。P1 基线测量与 GPU 参数核对进行中；刷写需用户进入 Fastboot 后执行，保留回退 |
 
 认领时补充实际 `EZHY-XXX` 编号、负责人、起始提交、预计文件、独立输出目录、依赖、日期、证据与交接；不要根据表格行号自动生成项目编号。DSH 已认领下文的 EZHY-001（REVIEW）与 EZHY-002（DEVICE_TEST，12.15 真机已达 15.22 GiB，待压力/重启验收），阶段交付见 `work/P1/upstream366/REPORT.md`、`work/P1/memory16/REPORT.md`；Wi-Fi 慢由接入 agent 认领为 EZHY-003（豆包会话）；WorkBuddy 认领温控/充电为 **EZHY-004**（编号冲突后改号，保留双方记录，见 HANDOFF 2026-12-15 12:20 条目），并认领 PR #183 协作项下的 GPU 性能对比与参数核对为 **EZHY-005**（见 HANDOFF 2026-12-16 00:15 条目）。Codex 独立记录已补入 `collaboration/CODEX.md`（含下午 VM 的 P1 构建成果和 v8 未构建的区分）。

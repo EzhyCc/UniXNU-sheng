@@ -14,7 +14,7 @@ This branch (`project-management`) is a project overlay on top of the `EzhyCc/Un
 
 ## Immediate open tasks
 
-0. P0 Safari/WindowServer CoreAnimation recursion freeze (opened `xfltd.org`; WindowServer 91.3% CPU; sample stack loops in `CA::OGL::render_layers` / `ImagingNode::render` / `LayerNode::apply`; killing Safari returns WindowServer to 0.7%). See `docs/CURRENT_ISSUES_20261216.md`; WorkBuddy to research upstream and Apple-side boundary, DSH to execute.
+0. P0 Safari/WindowServer CoreAnimation recursion freeze (EZHY-006): A/B0 executed; A1 session restore off, A2/A3 WebGL/GPU-Process defaults ineffective and reverted; xfltd still keeps WindowServer at 65–85% CPU in controlled 35s tests. B2 `ca-triple-buffer=0` needs user authorization and Fastboot. See `work/P1/safari-hang/EXECUTION_20261216.md`.
 1. WorkBuddy: read the tablet by itself and collect CPU/GPU/WindowServer and UI latency baselines.
 2. Diagnose the PR #183 hybrid boot loop (screen/panic log needed) and preserve a rollback path.
 3. Full PR #183 merge: align the required upstream `UniXNU` core/ArmCpu/Ath12kWifi/ShengUfs companion versions without losing P1 16GB/14G/455G/old-root support.
