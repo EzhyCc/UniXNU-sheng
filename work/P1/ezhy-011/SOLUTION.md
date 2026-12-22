@@ -174,8 +174,9 @@ ABL 正常启动 boot_a（stock OS4 boot image 容器）
 | --- | --- | --- |
 | `bf25-native-os4` 109.6 MiB 单镜像 | **真机持久验证**（用户反馈） | 写入 `boot_a` 后：选一次 OS4 → 重启直达 OS4、无第二次菜单；普通重启选 macOS 约 5 秒进桌面 |
 | `macos-first` | 离线构建通过，未上机 | 哈希 `bf02256b…`；菜单顺序 macOS 优先、默认 xnu、15 秒 |
-| `cherry-blossom` | 已刷 `boot_a` 并重启；SSH 见 macOS 上线；**屏幕表现待用户确认** | 哈希 `9c2d5913…`；23:34 刷写、重启、23:34:58 SSH 验证 macOS 27.3；不写成 VERIFIED |
-| 本轮归档复核 | 通过（见 `REPRODUCE.md` 第 8 节） | 源码补丁 `git apply --check`、选择器汇编与归档 `.bin` 一致、三份镜像用归档 pack 脚本重新构建得到原 SHA-256（本轮没有再次刷机） |
+| `cherry-blossom` | 曾是 `boot_a`（芯片修复前基底）；SSH 见 macOS 上线；**屏幕表现待用户确认** | 哈希 `9c2d5913…`；23:34 刷写、重启、23:34:58 SSH 验证 macOS 27.3；当前是芯片名修复版的回退基线 |
+| `cherry-blossom-chipname`（当前 `boot_a`） | 已真机验证芯片名显示；菜单视觉待确认 | 哈希 `5e765479…`；基于 `9c2d5913…`，仅 ADT `/product` 增加 `product-soc-name = "Qualcomm Snapdragon 8 Gen 2"`；2026-12-23 00:47 用户授权刷 `boot_a`，SSH 确认 `Chip: Qualcomm Snapdragon 8 Gen 2` 与 `ioreg` 属性 |
+| 本轮归档复核 | 通过（见 `REPRODUCE.md` 第 8 节） | 源码补丁 `git apply --check`、选择器汇编与归档 `.bin` 一致、三份镜像用归档 pack 脚本重新构建得到原 SHA-256、`build-chipname.py` 重跑得到原 `5e765479…` 镜像（本轮没有再次刷机） |
 | 真机长期稳定性、反复切换、供电/温度 | 未验收 | 不在本日启动器归档的已完成范围内 |
 
 ## 5. 参考与许可证

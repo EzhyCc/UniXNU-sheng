@@ -102,3 +102,5 @@
 - 回退与禁忌：回退 `10f56306…` 或旧 kShimC 基线 `7150f4fb…`；不要复刷 `9a3e5aa3…`（小米 Logo 反复重启）或重复已被证否的 Secure Boot/EFI Stub 直接启动路线。
 
 2026-12-23 00:05 EZHY-011 归档复核：新增 `SOLUTION.md`、`REPRODUCE.md`、`repro/patches/`（完整源码补丁）与 `repro/build-selector.sh`。补丁 apply-check 通过，选择器汇编一致，归档 pack 脚本复现三个镜像的原始 SHA-256；从基线 + 补丁重建 UEFI FD 成功（仅 PcdDxe 的 8 字节 PDB GUID 与原始 FD 不同）。未刷写或重启设备。
+
+2026-12-23 01:00 EZHY-011 芯片名修复归档：新增 `cherry-blossom/build-chipname.py`、`ezhy-011-cherry-blossom-chipname.verification.json`、`DEVICE_TEST_CHIPNAME_20261223.md` 并更新 README/REPRODUCE/SOLUTION。当前 `boot_a` 为 `ezhy-011-cherry-blossom-chipname.img`（`5e765479…`，基于 `9c2d5913…`），仅 ADT `/product` 增加 `product-soc-name = "Qualcomm Snapdragon 8 Gen 2"`；SSH 已确认 `Chip: Qualcomm Snapdragon 8 Gen 2`，菜单视觉待确认。脚本重跑可复现相同镜像与校验 JSON；旧 EZHY-010 v5（`ac6cb2c3…`）退役，不要使用。

@@ -1,13 +1,13 @@
-# EZHY-011 启动器替换归档（2026-12-22）
+# EZHY-011 启动器替换归档（2026-12-22；含 2026-12-23 芯片名修复）
 
-本目录归档 2026-12-22 围绕小米 Pad 6S Pro 12.4（`sheng` / SM8550）启动器的全部主要代码改动、构建/打包脚本、诊断脚本和验证清单。大体积的 `boot_a` 镜像、UEFI FD、内核与构建日志未提交；对应大小和 SHA-256 记录在下文，原理由见 `docs/HANDOFF.md` 的 EZHY-011 条目。
+本目录归档 2026-12-22 围绕小米 Pad 6S Pro 12.4（`sheng` / SM8550）启动器的全部主要代码改动、构建/打包脚本、诊断脚本和验证清单，并包含 2026-12-23 在此基础上完成的 ADT 芯片名修复。大体积的 `boot_a` 镜像、UEFI FD、内核与构建日志未提交；对应大小和 SHA-256 记录在下文，原理由见 `docs/HANDOFF.md` 的 EZHY-011 条目。
 
 - 问题、根因与最终解决思路：[SOLUTION.md](SOLUTION.md)
 - 从源码补丁到打包的复现/移植步骤：[REPRODUCE.md](REPRODUCE.md)
 - 完整源码补丁与选择器重建脚本：[repro/](repro/)
 
 - 任务：EZHY-011（启动器替换；目标是不再依赖旧 kShimC 外层菜单，同时保留 macOS 与澎湃 OS 4 双启动）
-- 归档日期：2026-12-22（Asia/Shanghai）
+- 归档日期：2026-12-22（Asia/Shanghai）；芯片名修复追加：2026-12-23
 - 设备：Xiaomi Pad 6S Pro 12.4，`sheng`，SM8550，16 GB RAM / 1 TB UFS
 - 系统：macOS 27.3（26C5035r）+ 澎湃 OS 4
 - 基线源码：UniXNU `733ec93`、UniXNU-sheng 设备树 `358df51`（当日启动器工作起点）；外层 UI 基准 kShimC `1a7620e`
@@ -28,13 +28,19 @@
   - 大小 `114,958,336` 字节
   - SHA-256 `bf02256b551060ad0b39605ef929767190f20b4278bf170340dfdb3137bc6d95`
   - 菜单顺序：macOS、澎湃 OS、重启、关机；默认 macOS，15 秒。
-- **已刷入 `boot_a`、等待屏幕确认的樱花背景版** `ezhy-011-cherry-blossom.img`
+- **樱花背景基底镜像（芯片名修复前）** `ezhy-011-cherry-blossom.img`
   - 大小 `115,118,080` 字节
   - SHA-256 `9c2d5913891335586fcae78d164425bffb318cabe0df17c4216a28a1052e56b3`
-  - 用户当轮授权后，23:34 +08:00 只写入 `boot_a` 并重启；23:34:58 +08:00 SSH 已确认 macOS 27.3（26C5035r）上线，`/dev/console` 为 `unixnu`。
-  - **尚未得到用户对樱花菜单画面、默认 15 秒倒计时以及无输入默认选择的确认**；因此只记录为 `DEVICE_TEST`，不写成 VERIFIED。
-- **当前 `boot_a` 内容**：樱花背景候选 `9c2d5913…`（据最后一次刷写记录）。其他分区、旧 root、Data、GPT 未在本轮改动。
+  - 2026-12-22 23:34 +08:00 曾只写入 `boot_a` 并重启，SSH 已确认 macOS 27.3（26C5035r）上线；**尚未得到用户对樱花菜单画面、默认 15 秒倒计时以及无输入默认选择的确认**。
+  - 2026-12-23 00:47 起由 `ezhy-011-cherry-blossom-chipname.img` 取代为当前 `boot_a`；本镜像保留作回退基线。
+- **当前 `boot_a`（2026-12-23 00:47 起）**：芯片名修复版 `ezhy-011-cherry-blossom-chipname.img`
+  - 大小 `115,118,080` 字节
+  - SHA-256 `5e7654798254f53f9055edb99c9ef96a28a9675590419622f70f2a3689cb46fe`
+  - 基于 `ezhy-011-cherry-blossom.img`（`9c2d5913…`），只在镜像内 macOS payload 的 ADT `/product` 节点增加 `product-soc-name = "Qualcomm Snapdragon 8 Gen 2"`。
+  - 用户当轮授权后，2026-12-23 00:47 只写入 `boot_a` 并重启；SSH 确认 macOS 27.3 (26C5035r) 上线，`system_profiler SPHardwareDataType` 显示 `Chip: Qualcomm Snapdragon 8 Gen 2`，`ioreg` 读到同名属性。选择器、OS4 主体、UEFI FD、DTB、菜单配置和樱花背景保持不变。
+  - 樱花菜单画面与 15 秒默认倒计时仍需用户目视确认。其他分区、旧 root、Data、GPT 未在本轮改动。
 - **回退**：
+  - 回退芯片名修复、回到樱花基底：只把 `boot_a` 刷回 `work/P1/ezhy-011/cherry-blossom/ezhy-011-cherry-blossom.img`（SHA-256 `9c2d5913…`）。
   - 回退到已真机验证的单镜像合并版：`work/P1/ezhy-011/bf25-native-os4/ezhy-011-bf25-native-os4.img`（SHA-256 `10f56306…`，本地 114,958,336 B）。
   - 回到旧 kShimC 双系统基线：EZHY-010 v4 `ezhy-010-boot_a-v4.img`（SHA-256 `7150f4fb38caf9c0749ee3532b4c7ba0efbaa34f627f9520f2bb8b97a7dc1cb6`，125,317,120 B）。
 
@@ -64,6 +70,15 @@
    - 仅调整菜单顺序/默认项/背景与固件配置，保持已验证的 OS4 原生入口和 macOS 载荷。
    - `macos-first` 构建通过、未上机；`cherry-blossom` 已刷 `boot_a` 并重启，SSH 已见 macOS 上线，屏幕表现待用户确认。
 
+## 2026-12-23 芯片名显示修复
+
+- **现象**：平板 macOS 的“关于本机”/`system_profiler SPHardwareDataType` 显示 `Chip: Unknown`；`ioreg` 只有 `unique-chip-id`、`chip-id`，没有 `product-soc-name`。
+- **根因**：启动镜像内 macOS payload 的 ADT `/product` 节点没有 `product-soc-name`；芯片信息原本可以像 P1-01 一样通过这个属性显示，与内核/驱动识别无关。
+- **修复**：基于当天最新的樱花启动器镜像 `ezhy-011-cherry-blossom.img`（`9c2d5913…`），只用 `build-chipname.py` 修改 ADT，增加 `product-soc-name = "Qualcomm Snapdragon 8 Gen 2"`；ADT 从 19328 增加到 19392 字节（SHA-256 `d72231e4cb7f93fb972ae3e7790dd670ea2bb7b2016bc5db69f292768ca252a4`），再重压 initrd 和镜像。选择器、OS4 主体、UEFI FD、附加 DTB、启动器菜单配置和樱花背景逐字节保持不变。
+- **结果**：`ezhy-011-cherry-blossom-chipname.img`（115,118,080 字节，SHA-256 `5e765479…`）已写入 `boot_a` 并通过 SSH 真机确认 `Chip: Qualcomm Snapdragon 8 Gen 2`、`ioreg` 的 `product-soc-name` 属性。测试记录和逐项校验见 `cherry-blossom/DEVICE_TEST_CHIPNAME_20261223.md`、`cherry-blossom/ezhy-011-cherry-blossom-chipname.verification.json`。
+- **不要使用旧候选**：`work/P1/ezhy-010/ezhy-010-boot_a-v5.img`（SHA-256 `ac6cb2c3…`）基于旧 EZHY-010 v4，不是当前樱花启动器链的镜像；它曾误覆盖 `boot_a`，现已废弃，不要刷入当前设备。
+- 镜像文件、`.adt` 二进制未入库（体积/设备数据原因）；构建脚本 `cherry-blossom/build-chipname.py`、验证 JSON 和真机记录已入库。复现命令见 [`REPRODUCE.md`](REPRODUCE.md) 第 4.1 节。
+
 ## 目录说明
 
 | 路径 | 内容 |
@@ -74,7 +89,7 @@
 | `outer-menu/` | kShimC 外层幻梦 UI。`source-overlay/` 是相对 kShimC `1a7620e` 的 11 个改动/新增文件，`source-tracked.patch` 是其中的文本 diff；`source/packer/` 为打包所需的最小 `packer` 文件；`source/LICENSE` 为 GPL-3.0。`pack*.py` 以本地 EZHY-010 基线镜像为输入，基线不在本仓库。 |
 | `bf25-native-os4/` | 最终验证的合并版：`NativeHyperOs.h`、`NativeSelector.S`、`native-action.patch`、`pack.py`、`prepare-firmware.py`、校验 JSON。 |
 | `macos-first/` | macOS 优先菜单候选的 `prepare-menu.py`、`pack.py`、校验 JSON。 |
-| `cherry-blossom/` | 樱花背景：`prepare-wallpaper.py`、`encode-wallpaper.py`、`pack.py`、`BootWallpaper*.h`、实际渲染预览 `menu-preview.png`、校验 JSON。 |
+| `cherry-blossom/` | 樱花背景：`prepare-wallpaper.py`、`encode-wallpaper.py`、`pack.py`、`BootWallpaper*.h`、实际渲染预览 `menu-preview.png`、校验 JSON；另有芯片名修复脚本 `build-chipname.py`、`ezhy-011-cherry-blossom-chipname.verification.json` 和真机记录 `DEVICE_TEST_CHIPNAME_20261223.md`。 |
 | `GITHUB_RESEARCH_20261222.md` | 当日查到的 SharkyWoA/UEFI-sheng、UniXNU-zizhan 相关上游方案与行号。 |
 | `SOLUTION.md` | 问题时间线、每条失败路线的证据、最终选择器方案和移植时的设备相关常量。 |
 | `REPRODUCE.md` | 基线提交、外部输入哈希、补丁应用、firmware 构建、选择器汇编、三种镜像打包和设备验证步骤。 |
@@ -87,7 +102,8 @@
 | --- | --- | --- | --- |
 | `ezhy-011-bf25-native-os4.img` | 114,958,336 | `10f563064e4f7248369e887fdf4ccb2338d5a45b1b759a5f0b13dc2baa9a11b4` | **VERIFIED**（持久双启动，用户反馈） |
 | `ezhy-011-macos-first.img` | 114,958,336 | `bf02256b551060ad0b39605ef929767190f20b4278bf170340dfdb3137bc6d95` | BUILD_PASS，未上机 |
-| `ezhy-011-cherry-blossom.img` | 115,118,080 | `9c2d5913891335586fcae78d164425bffb318cabe0df17c4216a28a1052e56b3` | 已刷 `boot_a`，SSH 见 macOS；画面/倒计时待确认 |
+| `ezhy-011-cherry-blossom.img` | 115,118,080 | `9c2d5913891335586fcae78d164425bffb318cabe0df17c4216a28a1052e56b3` | 芯片修复前的樱花基底/回退镜像；画面/倒计时待确认 |
+| `ezhy-011-cherry-blossom-chipname.img` | 115,118,080 | `5e7654798254f53f9055edb99c9ef96a28a9675590419622f70f2a3689cb46fe` | **当前 `boot_a`**；真机验证芯片名显示，菜单视觉待确认 |
 | `ezhy-011-v4-huanmeng-menu-xnu-direct.img` | 125,317,120 | `f155bbb872dd47eef0406f26b42823b8ba4be48061b8bcdb3bf8c3d9c1eb5009` | 临时启动 VERIFIED（macOS + OS4）；未作为持久基线 |
 | `ezhy-011-v4-huanmeng-menu-focus.img` | 125,317,120 | `d1d7e9b0cb790978351051fae104a0718e321aa0c96d1826cb65cfa32ec0578b` | 离线构建，焦点版本未单独上机 |
 | `ezhy-011-v4-huanmeng-menu.img` | 125,317,120 | `5c255d916216e378fd5d2eca0af8f233f4be4c646dcc0f432ba3fa105f7f3856` | 首版外层 UI；用户确认可进 OS4 |
@@ -99,15 +115,15 @@
 
 ## 复现与使用说明
 
-1. 最简复现路径见 [`REPRODUCE.md`](REPRODUCE.md)：完整源码补丁在 `repro/patches/`，选择器用 `repro/build-selector.sh` 重建，三份 `pack.py` 的输入哈希和预期输出哈希都已列出。已复核：补丁 `git apply --check` 通过，归档的 `pack.py` 重打三个镜像均可复现原始 SHA-256。
+1. 最简复现路径见 [`REPRODUCE.md`](REPRODUCE.md)：完整源码补丁在 `repro/patches/`，选择器用 `repro/build-selector.sh` 重建，三份 `pack.py` 的输入哈希和预期输出哈希都已列出。已复核：补丁 `git apply --check` 通过，归档的 `pack.py` 重打三个镜像均可复现原始 SHA-256；`cherry-blossom/build-chipname.py` 在归档后的临时环境重跑也得到原始 `5e765479…` 镜像和相同校验 JSON。
 2. 这些脚本是在 WSL/Linux 构建机上对 `/root/sheng/ezhy-010`（UniXNU、uefi-sheng、工具链和既有 EZHY-010 基线）执行的，路径写死在部分脚本里；换机器时需要改成本地路径。bf25 donor 镜像、原厂 OS4 `boot.img`、构建树和工具链不在仓库中（原因和哈希见 `REPRODUCE.md` 第 1 节）。
 3. `outer-menu/source-overlay/` 需复制到干净的 kShimC 工作树（基址 `1a7620e`），再按 `outer-menu/README.md` 构建；`source-tracked.patch` 可用于核对已跟踪文件的改动。仅覆盖目录里的 11 个文件，不代表完整 kShimC 源码。
 4. 任何设备写入都必须重新获得用户当轮明确授权；本归档不构成刷写指令。
 
 ## 仍需跟进
 
-- 等待用户确认樱花菜单：背景显示、macOS 优先顺序、15 秒倒计时以及 15 秒无输入是否默认进入 macOS。
-- 若樱花版确认有问题，回退到 `10f56306…`（最近单镜像 VERIFIED）或 `7150f4fb…`（旧 kShimC 双系统基线），不要把它们混为同一个基线。
+- 等待用户确认当前芯片名修复版樱花菜单：背景显示、macOS 优先顺序、15 秒倒计时以及 15 秒无输入是否默认进入 macOS。
+- 若芯片名版菜单视觉有问题，先只回退到樱花基底 `9c2d5913…`；再考虑 `10f56306…`（最近单镜像 VERIFIED）或 `7150f4fb…`（旧 kShimC 双系统基线），不要把它们混为同一个基线。
 - 尚未重新验证或已明确阻塞的方向：Secure Boot 下 UEFI 直接启动原厂 Android（0xF）；`dsh-silent` 的 ConOut 静音（仍停 `StartImage`）；`HyperOsReset` BootShim 路线（`9a3e5aa3…` 小米 Logo 重启，根因未知）。
 - 镜像、构建树和日志中的大文件继续由本机项目目录保留，不纳入 Git。
 

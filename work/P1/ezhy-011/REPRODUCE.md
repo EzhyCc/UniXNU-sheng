@@ -24,6 +24,7 @@
 | `bf25d70f…` 中文卡片镜像（donor） | 92,647,424 B | `bf25d70f535b6c97e7297b695fd2e9148b49c03b2b89f1f8c764fa37d032e8df` | EZHY-011 `cards` 阶段产物，本地 `cards/ezhy-011-bf25d70f535b-offline.img`；仓库未包含 |
 | 原厂 OS4 `boot.img` | 100,663,296 B | `e6aa3b8fce9fa2c3090e98892091e63e59ac91190cc7d0a1ff75e5ae056126ae` | 机器本地的 `os4-stock-boot.img`（本机 `/mnt/c/SGL/kshimc-build/os4-stock-boot.img`） |
 | EZHY-010 v4 回退镜像 | 125,317,120 B | `7150f4fb38caf9c0749ee3532b4c7ba0efbaa34f627f9520f2bb8b97a7dc1cb6` | 旧 kShimC 基线；需要时向项目持有者取得 |
+| 樱花基底镜像 | 115,118,080 B | `9c2d5913891335586fcae78d164425bffb318cabe0df17c4216a28a1052e56b3` | 芯片名修复脚本 `build-chipname.py` 的输入；仓库未包含 |
 | `bf25-native-os4` 固件 FD | 3,145,728 B | `9f8cc207402e1c4745183efe8551a4748abd35da703a183dae804db077e1d652` | 由补丁构建产生；本仓库未包含 |
 | `macos-first` 固件 FD | 3,145,728 B | `9d7060c958c12bc790dbf763505a0252058ad1b8674badca53c331d12a5528cf` | 同上 |
 | `cherry-blossom` 固件 FD | 3,145,728 B | `8a869b9e5ce2fd95e7da9f641fa58c4cc54dbc742aa013244d2dbf2773d0242d` | 同上 |
@@ -194,6 +195,41 @@ python3 pack.py
 
 历史说明：`macos-first/prepare-menu.py`、`cherry-blossom/prepare-wallpaper.py`、`bf25-native-os4/prepare-firmware.py` 和各自 `build-firmware.sh` 是当天在 WSL overlay 上实际执行过的增量脚本，依赖 `run.IBT0dx/upper` 等临时上层。它们保留作证据；在干净树上复现时用第 3/4 节的完整补丁 + 标准 firmware 构建即可，不要重复叠加这些脚本。
 
+### 4.1 在樱花启动器上修复芯片名（当前 `boot_a`，2026-12-23）
+
+基线是 **芯片修复前** 的樱花镜像 `ezhy-011-cherry-blossom.img`（SHA-256 `9c2d5913…`），不是旧 EZHY-010 v4。脚本只修改镜像内 macOS payload 的 ADT：给 `/product` 增加 `product-soc-name = "Qualcomm Snapdragon 8 Gen 2"`，然后重压 initrd / gzip / boot.img；选择器、OS4 主体、UEFI FD、DTB、菜单配置和背景不变。
+
+```bash
+cd "$ARCHIVE"
+export EZHY_BUILD_ROOT=/root/sheng/ezhy-010
+export EZHY_CHERRY_DIR="$ARCHIVE/cherry-blossom"
+
+# 输入：$EZHY_CHERRY_DIR/ezhy-011-cherry-blossom.img（SHA-256 9c2d5913…）
+python3 "$ARCHIVE/cherry-blossom/build-chipname.py"
+sha256sum "$EZHY_CHERRY_DIR/ezhy-011-cherry-blossom-chipname.img"
+```
+
+脚本的路径默认值/覆盖项：
+
+- `EZHY_BUILD_ROOT`：EZHY-010/UniXNU 构建树，默认 `/root/sheng/ezhy-010`；需要其中的 `UniXNU/scripts`（`unixnu.ramdisk`）和临时文件目录。
+- `EZHY_CHERRY_DIR`：输入/输出目录，默认脚本所在目录。
+- `EZHY_CHIP_BASE`：输入镜像，默认 `<cherry 目录>/ezhy-011-cherry-blossom.img`。
+- `EZHY_CHIP_OUT`：输出镜像，默认 `<cherry 目录>/ezhy-011-cherry-blossom-chipname.img`。
+- `bootimg` 优先从归档的 `outer-menu/source/packer/` 导入；该目录不存在时才回退到 `EZHY_KSHIM_PACKER`（默认旧构建机的 `/mnt/c/SGL/kshimc-build/kShimC/packer`）。
+
+预期输出：
+
+```text
+镜像: 115,118,080 B, SHA-256 5e7654798254f53f9055edb99c9ef96a28a9675590419622f70f2a3689cb46fe
+ADT:  19328 -> 19392 B
+      old SHA-256 850c89e7513ebc12672033084b5366d0dac8af48afb7f80c00a6f7407d288dcc
+      new SHA-256 d72231e4cb7f93fb972ae3e7790dd670ea2bb7b2016bc5db69f292768ca252a4
+```
+
+脚本把新 ADT 写入 `cherry-blossom/ezhy-011-cherry-blossom-chipname.adt`，同时写出 `ezhy-011-cherry-blossom-chipname.verification.json` 并逐项断言：解压/重压回读、ADT 仅一处属性差异、payload 其余字节不变、菜单配置不变、选择器/OS4/UEFI/DTB 不变、最终镜像不超过 176 MiB。真机记录见 `cherry-blossom/DEVICE_TEST_CHIPNAME_20261223.md`。
+
+注意：旧的 `work/P1/ezhy-010/ezhy-010-boot_a-v5.img`（`ac6cb2c3…`，基于旧 EZHY-010 v4）已废弃，和本节的樱花基线无关，不要刷入当前设备。当前 `boot_a` 的芯片名修复版是 `ezhy-011-cherry-blossom-chipname.img`（`5e765479…`）；只回退芯片修复时使用樱花基底 `ezhy-011-cherry-blossom.img`（`9c2d5913…`）。
+
 ## 5. 设备写入和验收
 
 **只有得到用户当轮明确授权后才执行；先读取设备信息并核对镜像哈希；只写 `boot_a`。**
@@ -235,9 +271,10 @@ fastboot getvar slot-retry-count:a
 
 ## 6. 回退
 
+- 从当前芯片名修复版回到樱花基底：只刷回 `cherry-blossom/ezhy-011-cherry-blossom.img`（SHA-256 `9c2d5913…`）；这会恢复 `Chip: Unknown`，但保留樱花启动器。
 - 回到已验证的**单镜像**基线：重新刷 `bf25-native-os4` 镜像（SHA-256 `10f56306…`）。
 - 回到旧 **kShimC 双系统基线**：刷 EZHY-010 v4（SHA-256 `7150f4fb…`）。
-- 两个基线不要混用；`macos-first`/`cherry` 是 UI 变体，回退时只动 `boot_a`。
+- 这些基线不要混用；`ezhy-010-boot_a-v5.img`（`ac6cb2c3…`）已废弃，不要使用；`macos-first`/`cherry` 是 UI 变体，回退时必须只动 `boot_a`。
 - 旧 root、Data、GPT、其他分区没有在本日启动器工作中被改动；保持现状。
 
 ## 7. 移植到其他设备/其他 UniXNU 菜单
@@ -252,7 +289,7 @@ fastboot getvar slot-retry-count:a
 6. **菜单配置和 UI**：`Cards.h` 固定 4 项且顺序敏感；大于/小于 4 项会退回默认 UI。分辨率、字体图集、label 需要重新生成/验证。
 7. **测试顺序**：先离线 `git apply --check` → firmware 构建 → `pack.py` 回读 → `check-selector.py` 仿真 → 经授权 `fastboot boot`（仅看菜单/macOS）→ 刷 `boot_a` + 冷复位验证 OS4 闭环。不要跳过真机持久测试。
 
-## 8. 本轮（2026-12-22 深夜复核）的验证记录
+## 8. 本轮（2026-12-22 深夜及 2026-12-23 芯片修复复核）的验证记录
 
 在把本目录提交到 `EzhyCc/UniXNU-sheng` 的 `project-management` 分支之前，做了以下**源码级/打包级复核，没有刷机或重启平板**：
 
@@ -269,5 +306,6 @@ fastboot getvar slot-retry-count:a
    - 用该重建 FD 重跑 `bf25-native-os4/pack.py`，结构/回读断言全部通过，输出 114,958,336 B、SHA-256 `2d866cfdc457561f9d104f003b4139203a592380f1815225044e0da0d948e665`（未刷机）。
    - 该步骤只验证 UEFI firmware 源码补丁可构建且与原始固件只差 PDB GUID；没有重新构建 XNU 内核，也没有刷设备。
 5. `check-selector.py` 因当前 WSL Python 环境未安装 `unicorn` 未运行；原始构建环境的验证记录见 `bf25-native-os4/selector-disassembly.txt` 与现有 verification JSON。
+6. 芯片名修复脚本归档后在临时环境用原始樱花基底镜像重跑：输出镜像 SHA-256 为 `5e7654798254f53f9055edb99c9ef96a28a9675590419622f70f2a3689cb46fe`，校验 JSON 与真机使用的版本逐字节一致（`7cfe89a8…`）；未刷机。
 
 **未完成、需真机/后续确认的事项**：完整重跑 XNU/UEFI payload 的端到端构建（需要完整 EZHY-010 工具链和 macOS payload）；`check-selector.py` 仿真；樱花版屏幕表现/默认倒计时；长期稳定性。不要把本归档中的“打包复现”理解为“未刷机就完成了真机验证”。

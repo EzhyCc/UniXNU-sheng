@@ -342,3 +342,12 @@
 - 已知失败路线：UEFI 直接装载原厂 OS4 内核（Secure Boot 拒绝 `LoadImage 0xF`，关闭 Secure Boot 后停在 `StartImage`）；`HyperOsReset` BootShim 路线镜像 `9a3e5aa3…`（142,708,736 B）停在小米 Logo 并反复重启，禁止复刷。
 - 当前 `boot_a` 为樱花候选（据最后一次刷写记录）；其他分区、旧 root、Data、GPT 未改。
 - 2026-12-23 00:05 追加归档复核：新增 `work/P1/ezhy-011/SOLUTION.md`（问题/根因/最终方案/移植常量）、`REPRODUCE.md`（基线、输入哈希、补丁、构建/打包/验证步骤）、`repro/patches/`（从实际构建 overlay 导出的 3 份 UniXNU 变体补丁 + uefi-sheng 内存图补丁）和 `repro/build-selector.sh`。复核结果：补丁 `git apply --check` 全过；选择器重新汇编与归档 bin 一致（`bbda201e…`）；归档 pack 脚本使用原始 donor/stock/FD 重打三个镜像均得到原始 SHA-256；私有 overlay 中从基线 + 补丁重建 UEFI FD 成功，与原始 FD 仅差 `PcdDxe` 的 8 字节 PDB GUID。未操作设备。
+
+## 2026-12-23 01:00 EZHY-011 芯片名显示修复归档
+
+- 新增归档：`work/P1/ezhy-011/cherry-blossom/build-chipname.py`（原脚本 `C:\SGL\build_cherry_chipname.py` 的归档副本，支持路径环境变量）、`ezhy-011-cherry-blossom-chipname.verification.json`、`DEVICE_TEST_CHIPNAME_20261223.md`；同步更新 `README.md`、`REPRODUCE.md`、`SOLUTION.md`。未提交镜像和 `.adt` 二进制。
+- 当前 `boot_a`：`ezhy-011-cherry-blossom-chipname.img`，115,118,080 B，SHA-256 `5e7654798254f53f9055edb99c9ef96a28a9675590419622f70f2a3689cb46fe`；基线为樱花启动器 `ezhy-011-cherry-blossom.img`（`9c2d5913…`）。
+- 修复方式：仅向镜像内 macOS payload 的 ADT `/product` 添加 `product-soc-name = "Qualcomm Snapdragon 8 Gen 2"`；ADT 19328→19392 B，SHA-256 `d72231e4…`；选择器、OS4 主体、UEFI FD、DTB、菜单配置与背景逐字节不变。
+- 真机验证（2026-12-23 00:47，用户授权只刷 `boot_a`）：SSH 确认 macOS 27.3 (26C5035r) 启动，`system_profiler SPHardwareDataType` 显示 `Chip: Qualcomm Snapdragon 8 Gen 2`，`ioreg` 的 `product-soc-name` 一致；菜单视觉/倒计时仍待用户目视确认。
+- 本轮归档复核：`build-chipname.py` 在临时环境以原始樱花基底重跑，得到相同镜像 SHA-256 `5e765479…` 和逐字节相同的校验 JSON（`7cfe89a8…`）；本轮没有操作设备。
+- 退役候选：`work/P1/ezhy-010/ezhy-010-boot_a-v5.img`（`ac6cb2c3…`）基于旧 EZHY-010 v4，曾误覆盖当前启动器，现不可用于当前设备；芯片修复版回退到樱花基底 `9c2d5913…`。

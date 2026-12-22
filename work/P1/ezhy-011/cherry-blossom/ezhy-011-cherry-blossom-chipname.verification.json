@@ -1,0 +1,41 @@
+{
+  "file": "ezhy-011-cherry-blossom-chipname.img",
+  "size": 115118080,
+  "sha256": "5e7654798254f53f9055edb99c9ef96a28a9675590419622f70f2a3689cb46fe",
+  "base": "ezhy-011-cherry-blossom.img",
+  "base_sha256": "9c2d5913891335586fcae78d164425bffb318cabe0df17c4216a28a1052e56b3",
+  "base_size": 115118080,
+  "free_in_176MiB": 69431296,
+  "selector_and_stock_body_identical": true,
+  "uefi_fd_identical": true,
+  "dtb_sha256": "e0bb2ed85501cbd45533402c46d829a90c16589d3328c585544cb5194b68ec15",
+  "dtb_identical": true,
+  "launcher_menu_config_sha256": "671e36a09769567d0e98706d21df1380784e9e8fd4f7030f90bfaf07efad3a5f",
+  "launcher_menu_config_identical": true,
+  "macos_payload_sha256": "b730936f18e431a50e1fe3204008200e4ef2b775389fb694d67366c25a54692c",
+  "initrd_size": 92183496,
+  "initrd_sha256": "87c9049791c50fc0b4aec0ed380f20a636448ce48f2cfb50fce1c08da4ebcfe8",
+  "embedded_macos_offset": 47443968,
+  "selector_size": 368,
+  "expanded_kernel_size": 144703488,
+  "adt": {
+    "old_size": 19328,
+    "new_size": 19392,
+    "old_sha256": "850c89e7513ebc12672033084b5366d0dac8af48afb7f80c00a6f7407d288dcc",
+    "new_sha256": "d72231e4cb7f93fb972ae3e7790dd670ea2bb7b2016bc5db69f292768ca252a4",
+    "added": {
+      "/product/product-soc-name": "Qualcomm Snapdragon 8 Gen 2"
+    }
+  },
+  "checks": {
+    "base_sha256": "9c2d5913891335586fcae78d164425bffb318cabe0df17c4216a28a1052e56b3",
+    "new_image_sha256": "5e7654798254f53f9055edb99c9ef96a28a9675590419622f70f2a3689cb46fe",
+    "outer_gzip_roundtrip": true,
+    "adt_only_diff": true,
+    "payload_other_bytes_unchanged": true,
+    "menu_config_unchanged": true,
+    "stock_and_selector_unchanged": true,
+    "uefi_fd_unchanged": true,
+    "dtb_unchanged": true
+  }
+}
