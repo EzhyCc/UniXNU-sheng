@@ -341,3 +341,4 @@
 - 回退：单镜像已验证版 `10f56306…`；旧 kShimC 双系统基线 `ezhy-010-boot_a-v4.img`（SHA-256 `7150f4fb38caf9c0749ee3532b4c7ba0efbaa34f627f9520f2bb8b97a7dc1cb6`，125,317,120 B）。
 - 已知失败路线：UEFI 直接装载原厂 OS4 内核（Secure Boot 拒绝 `LoadImage 0xF`，关闭 Secure Boot 后停在 `StartImage`）；`HyperOsReset` BootShim 路线镜像 `9a3e5aa3…`（142,708,736 B）停在小米 Logo 并反复重启，禁止复刷。
 - 当前 `boot_a` 为樱花候选（据最后一次刷写记录）；其他分区、旧 root、Data、GPT 未改。
+- 2026-12-23 00:05 追加归档复核：新增 `work/P1/ezhy-011/SOLUTION.md`（问题/根因/最终方案/移植常量）、`REPRODUCE.md`（基线、输入哈希、补丁、构建/打包/验证步骤）、`repro/patches/`（从实际构建 overlay 导出的 3 份 UniXNU 变体补丁 + uefi-sheng 内存图补丁）和 `repro/build-selector.sh`。复核结果：补丁 `git apply --check` 全过；选择器重新汇编与归档 bin 一致（`bbda201e…`）；归档 pack 脚本使用原始 donor/stock/FD 重打三个镜像均得到原始 SHA-256；私有 overlay 中从基线 + 补丁重建 UEFI FD 成功，与原始 FD 仅差 `PcdDxe` 的 8 字节 PDB GUID。未操作设备。

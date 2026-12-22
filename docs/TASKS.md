@@ -100,3 +100,5 @@
 - 状态：`bf25-native-os4` 合并版 `10f56306…` 已真机持久验证（VERIFIED）；樱花背景版 `9c2d5913…` 已刷 `boot_a` 并重启，SSH 见 macOS 上线，菜单画面/倒计时待用户确认（DEVICE_TEST）。
 - 归档：`work/P1/ezhy-011/README.md`（源码覆盖、脚本、补丁、校验 JSON、预览；镜像/FD/内核/日志不入库）。本次仅归档与追加记录，未操作设备。
 - 回退与禁忌：回退 `10f56306…` 或旧 kShimC 基线 `7150f4fb…`；不要复刷 `9a3e5aa3…`（小米 Logo 反复重启）或重复已被证否的 Secure Boot/EFI Stub 直接启动路线。
+
+2026-12-23 00:05 EZHY-011 归档复核：新增 `SOLUTION.md`、`REPRODUCE.md`、`repro/patches/`（完整源码补丁）与 `repro/build-selector.sh`。补丁 apply-check 通过，选择器汇编一致，归档 pack 脚本复现三个镜像的原始 SHA-256；从基线 + 补丁重建 UEFI FD 成功（仅 PcdDxe 的 8 字节 PDB GUID 与原始 FD 不同）。未刷写或重启设备。

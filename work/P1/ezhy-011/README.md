@@ -2,6 +2,10 @@
 
 本目录归档 2026-12-22 围绕小米 Pad 6S Pro 12.4（`sheng` / SM8550）启动器的全部主要代码改动、构建/打包脚本、诊断脚本和验证清单。大体积的 `boot_a` 镜像、UEFI FD、内核与构建日志未提交；对应大小和 SHA-256 记录在下文，原理由见 `docs/HANDOFF.md` 的 EZHY-011 条目。
 
+- 问题、根因与最终解决思路：[SOLUTION.md](SOLUTION.md)
+- 从源码补丁到打包的复现/移植步骤：[REPRODUCE.md](REPRODUCE.md)
+- 完整源码补丁与选择器重建脚本：[repro/](repro/)
+
 - 任务：EZHY-011（启动器替换；目标是不再依赖旧 kShimC 外层菜单，同时保留 macOS 与澎湃 OS 4 双启动）
 - 归档日期：2026-12-22（Asia/Shanghai）
 - 设备：Xiaomi Pad 6S Pro 12.4，`sheng`，SM8550，16 GB RAM / 1 TB UFS
@@ -72,6 +76,9 @@
 | `macos-first/` | macOS 优先菜单候选的 `prepare-menu.py`、`pack.py`、校验 JSON。 |
 | `cherry-blossom/` | 樱花背景：`prepare-wallpaper.py`、`encode-wallpaper.py`、`pack.py`、`BootWallpaper*.h`、实际渲染预览 `menu-preview.png`、校验 JSON。 |
 | `GITHUB_RESEARCH_20261222.md` | 当日查到的 SharkyWoA/UEFI-sheng、UniXNU-zizhan 相关上游方案与行号。 |
+| `SOLUTION.md` | 问题时间线、每条失败路线的证据、最终选择器方案和移植时的设备相关常量。 |
+| `REPRODUCE.md` | 基线提交、外部输入哈希、补丁应用、firmware 构建、选择器汇编、三种镜像打包和设备验证步骤。 |
+| `repro/patches/` | 3 个 UniXNU 变体完整补丁 + 1 个 uefi-sheng 内存图补丁；`repro/build-selector.sh` 可重现 368 B 选择器。 |
 | 根目录其余脚本/补丁 | 更早的统一菜单离线打包和补丁入口（`firmware.sh`、`pack.py`、`patch.py`、`menu.patch`、`memory.patch`）。 |
 
 ## 关键镜像与哈希（镜像本身未入库）
@@ -92,9 +99,9 @@
 
 ## 复现与使用说明
 
-1. 这些脚本是在 WSL/Linux 构建机上对 `/root/sheng/ezhy-010`（UniXNU、uefi-sheng、工具链和既有 EZHY-010 基线）执行的，路径写死在部分脚本里；换机器时需要改成本地路径。
-2. `outer-menu/source-overlay/` 需复制到干净的 kShimC 工作树（基址 `1a7620e`），再按 `outer-menu/README.md` 构建；`source-tracked.patch` 可用于核对已跟踪文件的改动。仅覆盖目录里的 11 个文件，不代表完整 kShimC 源码。
-3. `bf25-native-os4`、`macos-first`、`cherry-blossom` 的 `pack.py` 需要本机存在基线镜像（`cards/ezhy-011-bf25d70f535b-offline.img`、`/mnt/c/SGL/kshimc-build/os4-stock-boot.img` 等），本仓库只保存脚本和校验记录，不包含这些输入。
+1. 最简复现路径见 [`REPRODUCE.md`](REPRODUCE.md)：完整源码补丁在 `repro/patches/`，选择器用 `repro/build-selector.sh` 重建，三份 `pack.py` 的输入哈希和预期输出哈希都已列出。已复核：补丁 `git apply --check` 通过，归档的 `pack.py` 重打三个镜像均可复现原始 SHA-256。
+2. 这些脚本是在 WSL/Linux 构建机上对 `/root/sheng/ezhy-010`（UniXNU、uefi-sheng、工具链和既有 EZHY-010 基线）执行的，路径写死在部分脚本里；换机器时需要改成本地路径。bf25 donor 镜像、原厂 OS4 `boot.img`、构建树和工具链不在仓库中（原因和哈希见 `REPRODUCE.md` 第 1 节）。
+3. `outer-menu/source-overlay/` 需复制到干净的 kShimC 工作树（基址 `1a7620e`），再按 `outer-menu/README.md` 构建；`source-tracked.patch` 可用于核对已跟踪文件的改动。仅覆盖目录里的 11 个文件，不代表完整 kShimC 源码。
 4. 任何设备写入都必须重新获得用户当轮明确授权；本归档不构成刷写指令。
 
 ## 仍需跟进

@@ -1,0 +1,70 @@
+diff --git a/Platforms/Xiaomi/shengPkg/Library/MemoryMapLib/MemoryMapLib.c b/Platforms/Xiaomi/shengPkg/Library/MemoryMapLib/MemoryMapLib.c
+index df7e3b7..e50081e 100644
+--- a/Platforms/Xiaomi/shengPkg/Library/MemoryMapLib/MemoryMapLib.c
++++ b/Platforms/Xiaomi/shengPkg/Library/MemoryMapLib/MemoryMapLib.c
+@@ -231,11 +231,11 @@ ShengFreeDescriptor (VOID)
+ #endif
+ 
+ STATIC BOOLEAN
+-ShengInitrd (CONST VOID *Fdt, SHENG_RAM_RANGE *Range)
++ShengInitrd (CONST VOID *Fdt, SHENG_RAM_RANGE *Range, BOOLEAN UseMailbox)
+ {
+ #if SHENG_RD_MAILBOX_ADDR != 0
+   CONST UINT64 *Mailbox = (CONST UINT64 *)(UINTN)SHENG_RD_MAILBOX_ADDR;
+-  if (Mailbox[0] == 0x314B44524E584E55ULL && Mailbox[1] != 0 && Mailbox[2] >= 24 &&
++  if (UseMailbox && Mailbox[0] == 0x314B44524E584E55ULL && Mailbox[1] != 0 && Mailbox[2] >= 24 &&
+       Mailbox[2] <= (256ULL * 1024 * 1024) && Mailbox[1] <= MAX_UINT64 - Mailbox[2] &&
+       *(CONST UINT64 *)(UINTN)Mailbox[1] == 0x315441464E584E55ULL) {
+     Range->Base = Mailbox[1];
+@@ -266,7 +266,8 @@ ShengPrepareMemoryMap (IN CONST VOID *Fdt)
+ {
+   SHENG_RAM_RANGE Free[SHENG_RANGE_LIMIT];
+   SHENG_RAM_RANGE Reserved[SHENG_RANGE_LIMIT];
+-  SHENG_RAM_RANGE Inputs[2];
++  SHENG_RAM_RANGE Inputs[3];
++  UINTN InputCount = 2;
+   UINTN FreeCount = 0, ReservedCount = 0, Count = 0;
+   INT32 Root, Memory, Res, Length, Mpss;
+   CONST VOID *Value;
+@@ -282,7 +283,7 @@ ShengPrepareMemoryMap (IN CONST VOID *Fdt)
+       !ShengTwoCells (Fdt, Root, "#address-cells") || !ShengTwoCells (Fdt, Root, "#size-cells") ||
+       !ShengTwoCells (Fdt, Res, "#address-cells") || !ShengTwoCells (Fdt, Res, "#size-cells")) { return; }
+   if (!ShengEnabled (Fdt, Memory) || !ShengRanges (Fdt, Memory, Free, &FreeCount) ||
+-      FreeCount == 0 || !ShengInitrd (Fdt, &Inputs[0])) { return; }
++      FreeCount == 0 || !ShengInitrd (Fdt, &Inputs[0], TRUE)) { return; }
+   UINT64 HighBankBytes = 0;
+   for (UINTN I = 0; I < FreeCount; I++) {
+     UINT64 Base = Free[I].Base;
+@@ -327,8 +328,13 @@ ShengPrepareMemoryMap (IN CONST VOID *Fdt)
+ #endif
+       !ShengCut (Free, &FreeCount, (SHENG_RAM_RANGE){SHENG_BANK1_LOW_END, 0x8c0000000ULL}) ||
+       (UINT64)(UINTN)Fdt > MAX_UINT64 - Total - SHENG_PAGE_MASK) { return; }
++  // Preserve the ABL ramdisk alongside the embedded FAT.
++  if (ShengInitrd (Fdt, &Inputs[2], FALSE) &&
++      (Inputs[2].Base != Inputs[0].Base || Inputs[2].End != Inputs[0].End)) {
++    InputCount++;
++  }
+   Inputs[1] = (SHENG_RAM_RANGE){(UINT64)(UINTN)Fdt, (UINT64)(UINTN)Fdt + Total};
+-  for (UINTN I = 0; I < ARRAY_SIZE (Inputs); I++) {
++  for (UINTN I = 0; I < InputCount; I++) {
+     if (!((Inputs[I].Base >= 0x80000000ULL && Inputs[I].End <= 0x100000000ULL) ||
+           (Inputs[I].Base >= 0x880000000ULL && Inputs[I].End <= 0x1000000000ULL))) { return; }
+     Inputs[I].Base &= ~SHENG_PAGE_MASK;
+@@ -391,7 +397,7 @@ ShengPrepareMemoryMap (IN CONST VOID *Fdt)
+         Held.MemoryType = Reserv;
+         Held.HobOption = HobOnlyNoCacheSetting;
+         // Boot inputs are explicitly mapped below.
+-        for (UINTN K = 0; K < ARRAY_SIZE (Inputs); K++) {
++        for (UINTN K = 0; K < InputCount; K++) {
+           if (Inputs[K].Base < Keep[J].End && Inputs[K].End > Keep[J].Base) {
+             Held.HobOption = AddMem;
+             break;
+@@ -402,7 +408,7 @@ ShengPrepareMemoryMap (IN CONST VOID *Fdt)
+     }
+   }
+   // Map handoff inputs that lie in gaps in the original firmware map.
+-  for (UINTN I = 0; I < ARRAY_SIZE (Inputs); I++) {
++  for (UINTN I = 0; I < InputCount; I++) {
+     SHENG_RAM_RANGE Missing[SHENG_RANGE_LIMIT] = {Inputs[I]};
+     UINTN MissingCount = 1;
+     for (UINTN J = 0; J < Count; J++) {
