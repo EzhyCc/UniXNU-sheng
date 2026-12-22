@@ -1,0 +1,53 @@
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Boot.c b/package/UniXNUPkg/Library/UniXNULib/Boot.c
+index 4b1e737..59d1286 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Boot.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Boot.c
+@@ -8,6 +8,7 @@
+ #include "Internal.h"
+ 
+ #include <Guid/Fdt.h>
++#include <Library/FdtLib.h>
+ #include <Protocol/UniXNULoader.h>
+ 
+ STATIC
+@@ -143,6 +144,40 @@ UniXNUBootEntry (
+     return Status;
+   }
+ 
++  // Android needs the live ABL ramdisk including bootconfig.
++  if (Entry->Type == UniXNUEntryLinux && Entry->Id != NULL &&
++      AsciiStrCmp (Entry->Id, "android") == 0) {
++    if (Fdt == NULL || Entry->Initrd != NULL) {
++      Status = EFI_INVALID_PARAMETER;
++      goto Done;
++    }
++    INT32 Node = FdtPathOffset (Fdt, "/chosen");
++    UINT64 Bounds[2];
++    for (UINTN I = 0; I < 2; I++) {
++      INT32 Len;
++      CONST VOID *V = Node < 0 ? NULL : FdtGetProp (Fdt, Node,
++        I ? "linux,initrd-end" : "linux,initrd-start", &Len);
++      if (V == NULL || (Len != 4 && Len != 8)) {
++        UniXNULog ("Android: missing ABL initrd");
++        Status = EFI_NOT_FOUND;
++        goto Done;
++      }
++      Bounds[I] = Len == 4 ? Fdt32ToCpu (ReadUnaligned32 (V)) :
++                              Fdt64ToCpu (ReadUnaligned64 (V));
++    }
++    if (Bounds[0] < 0x80000000ULL || Bounds[1] > 0x100000000ULL ||
++        Bounds[1] <= Bounds[0] || Bounds[1] - Bounds[0] > SIZE_256MB ||
++        ReadUnaligned64 ((VOID *)(UINTN)Bounds[0]) == 0x315441464E584E55ULL) {
++      Status = EFI_COMPROMISED_DATA;
++      goto Done;
++    }
++    Status = UniXNUInstallInitrd ((VOID *)(UINTN)Bounds[0],
++                                 Bounds[1] - Bounds[0], &InitrdHandle);
++    if (EFI_ERROR (Status)) {
++      goto Done;
++    }
++  }
++
+   if (Entry->Initrd != NULL) {
+     Status = UniXNUReadFile (Entry->Volume, Entry->Initrd, &Initrd, &InitrdSize);
+     if (EFI_ERROR (Status)) {

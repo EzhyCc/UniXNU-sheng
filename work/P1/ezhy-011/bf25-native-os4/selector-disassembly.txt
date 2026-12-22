@@ -1,0 +1,125 @@
+
+/tmp/ezhy-bf25-selector.elf:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+0000000000000000 <_Head>:
+   0:	1400001a 	b	68 <_Start>
+
+0000000000000004 <_KernelStart>:
+   4:	14800000 	b	2000004 <__bss_end__+0x1fefe94>
+	...
+  10:	0badface 	.word	0x0badface
+  14:	00000000 	.word	0x00000000
+  18:	0000000a 	.word	0x0000000a
+  1c:	00000000 	.word	0x00000000
+
+0000000000000020 <_StackBase>:
+  20:	a7100000 	.word	0xa7100000
+  24:	00000000 	.word	0x00000000
+
+0000000000000028 <_StackSize>:
+  28:	00300000 	.word	0x00300000
+  2c:	00000000 	.word	0x00000000
+
+0000000000000030 <_KernelSize>:
+  30:	deadbeef 	.word	0xdeadbeef
+  34:	00000000 	.word	0x00000000
+  38:	644d5241 	.word	0x644d5241
+  3c:	00000000 	.word	0x00000000
+  40:	324b4445 	.word	0x324b4445
+  44:	4d534d2d 	.word	0x4d534d2d
+	...
+  60:	594b4853 	.word	0x594b4853
+  64:	31304244 	.word	0x31304244
+
+0000000000000068 <_Start>:
+  68:	d2a18804 	mov	x4, #0xc400000             	// #205520896
+  6c:	b9400085 	ldr	w5, [x4]
+  70:	531c7ca5 	lsr	w5, w5, #28
+  74:	71001cbf 	cmp	w5, #0x7
+  78:	540006e1 	b.ne	154 <_CopyUEFI>  // b.any
+  7c:	b9400486 	ldr	w6, [x4, #4]
+  80:	120028c6 	and	w6, w6, #0x7ff
+  84:	34000686 	cbz	w6, 154 <_CopyUEFI>
+  88:	91400887 	add	x7, x4, #0x2, lsl #12
+  8c:	d29a000b 	mov	x11, #0xd000                	// #53248
+  90:	f2a1884b 	movk	x11, #0xc42, lsl #16
+  94:	52800008 	mov	w8, #0x0                   	// #0
+  98:	528010a9 	mov	w9, #0x85                  	// #133
+
+000000000000009c <_FindApid>:
+  9c:	b86878ea 	ldr	w10, [x7, x8, lsl #2]
+  a0:	53084d4a 	ubfx	w10, w10, #8, #12
+  a4:	6b09015f 	cmp	w10, w9
+  a8:	54000081 	b.ne	b8 <_NextApid>  // b.any
+  ac:	b868796a 	ldr	w10, [x11, x8, lsl #2]
+  b0:	7200095f 	tst	w10, #0x7
+  b4:	540000a0 	b.eq	c8 <_FoundApid>  // b.none
+
+00000000000000b8 <_NextApid>:
+  b8:	11000508 	add	w8, w8, #0x1
+  bc:	6b06011f 	cmp	w8, w6
+  c0:	54fffee3 	b.cc	9c <_FindApid>  // b.lo, b.ul, b.last
+  c4:	14000024 	b	154 <_CopyUEFI>
+
+00000000000000c8 <_FoundApid>:
+  c8:	d2a18885 	mov	x5, #0xc440000             	// #205783040
+  cc:	8b0814a5 	add	x5, x5, x8, lsl #5
+  d0:	5280e066 	mov	w6, #0x703                 	// #1795
+  d4:	72a10006 	movk	w6, #0x800, lsl #16
+  d8:	b90000a6 	str	w6, [x5]
+  dc:	d5033f9f 	dsb	sy
+  e0:	52a00027 	mov	w7, #0x10000               	// #65536
+
+00000000000000e4 <_WaitRd>:
+  e4:	b94008a9 	ldr	w9, [x5, #8]
+  e8:	37000089 	tbnz	w9, #0, f8 <_RdDone>
+  ec:	710004e7 	subs	w7, w7, #0x1
+  f0:	54ffffa1 	b.ne	e4 <_WaitRd>  // b.any
+  f4:	14000018 	b	154 <_CopyUEFI>
+
+00000000000000f8 <_RdDone>:
+  f8:	721f093f 	tst	w9, #0xe
+  fc:	540002c1 	b.ne	154 <_CopyUEFI>  // b.any
+ 100:	b94018a9 	ldr	w9, [x5, #24]
+ 104:	1800030a 	ldr	w10, 164 <_Magic32>
+ 108:	6b0a013f 	cmp	w9, w10
+ 10c:	54000241 	b.ne	154 <_CopyUEFI>  // b.any
+
+0000000000000110 <_ClearFlags>:
+ 110:	d2a18a05 	mov	x5, #0xc500000             	// #206569472
+ 114:	8b0830a5 	add	x5, x5, x8, lsl #12
+ 118:	b90010bf 	str	wzr, [x5, #16]
+ 11c:	5280e066 	mov	w6, #0x703                 	// #1795
+ 120:	b90000a6 	str	w6, [x5]
+ 124:	d5033f9f 	dsb	sy
+ 128:	52a00027 	mov	w7, #0x10000               	// #65536
+
+000000000000012c <_WaitWr>:
+ 12c:	b94008a9 	ldr	w9, [x5, #8]
+ 130:	37000089 	tbnz	w9, #0, 140 <_WrDone>
+ 134:	710004e7 	subs	w7, w7, #0x1
+ 138:	54ffffa1 	b.ne	12c <_WaitWr>  // b.any
+ 13c:	14000006 	b	154 <_CopyUEFI>
+
+0000000000000140 <_WrDone>:
+ 140:	721f093f 	tst	w9, #0xe
+ 144:	54000081 	b.ne	154 <_CopyUEFI>  // b.any
+
+0000000000000148 <_BootHyperOs>:
+ 148:	d5033f9f 	dsb	sy
+ 14c:	d5033fdf 	isb
+ 150:	17ffffad 	b	4 <_KernelStart>
+
+0000000000000154 <_CopyUEFI>:
+ 154:	10fff564 	adr	x4, 0 <_Head>
+ 158:	58fff6c5 	ldr	x5, 30 <_KernelSize>
+ 15c:	8b050084 	add	x4, x4, x5
+ 160:	d61f0080 	br	x4
+
+0000000000000164 <_Magic32>:
+ 164:	594b4853 	.word	0x594b4853
+ 168:	d503201f 	nop
+ 16c:	d503201f 	nop

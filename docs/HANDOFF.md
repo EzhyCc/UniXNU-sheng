@@ -332,3 +332,12 @@
 - 当前证据：P0-07 正常重启用户实机确认；P1-01 Chip48 仅离线验收，未上机；内存容量、存储、Wi-Fi、键盘和长期温控未完成。详见 `PROJECT_STATE.md` 和 `TASKS.md`。
 - DSH 接入：读取根目录 `AGENTS.md` → `PROJECT_STATE.md` → `TASKS.md` → 本交接 → `UPSTREAM.md`/`BLOCKERS.md` → 相关构建日志；在 `TASKS.md` 认领未占用任务，记录实际文件和输出目录。当前没有收到可核验的 DSH 独立开发记录，不能推测其进度。
 - 回退：本次只有文档改动；原镜像及代码未变。若规则再调整，应保留用户现行要求和双方交接记录。
+
+## 2026-12-22 EZHY-011 启动器替换归档（Codex / DSH / 用户）
+
+- 归档入口：`work/P1/ezhy-011/README.md`。本次只整理当日启动器源码覆盖、打包/诊断脚本、补丁、校验 JSON 与预览图；不含 `boot_a` 镜像、UEFI FD、内核和构建日志。未操作设备。
+- 当日已验证基线：`bf25-native-os4/ezhy-011-bf25-native-os4.img`（SHA-256 `10f563064e4f7248369e887fdf4ccb2338d5a45b1b759a5f0b13dc2baa9a11b4`，114,958,336 B）。写入 `boot_a` 后，用户确认 OS4 菜单选择一次、冷复位后直达 OS4 桌面；普通重启选 macOS 约 5 秒进入桌面。
+- 最新设备状态：樱花背景候选 `ezhy-011-cherry-blossom.img`（SHA-256 `9c2d5913891335586fcae78d164425bffb318cabe0df17c4216a28a1052e56b3`，115,118,080 B）已按用户当轮授权写入 `boot_a` 并在 23:34 +08:00 重启；23:34:58 SSH 确认 macOS 27.3（26C5035r）上线。菜单画面、默认 15 秒倒计时与无输入默认项仍待用户确认，记 `DEVICE_TEST`。
+- 回退：单镜像已验证版 `10f56306…`；旧 kShimC 双系统基线 `ezhy-010-boot_a-v4.img`（SHA-256 `7150f4fb38caf9c0749ee3532b4c7ba0efbaa34f627f9520f2bb8b97a7dc1cb6`，125,317,120 B）。
+- 已知失败路线：UEFI 直接装载原厂 OS4 内核（Secure Boot 拒绝 `LoadImage 0xF`，关闭 Secure Boot 后停在 `StartImage`）；`HyperOsReset` BootShim 路线镜像 `9a3e5aa3…`（142,708,736 B）停在小米 Logo 并反复重启，禁止复刷。
+- 当前 `boot_a` 为樱花候选（据最后一次刷写记录）；其他分区、旧 root、Data、GPT 未改。

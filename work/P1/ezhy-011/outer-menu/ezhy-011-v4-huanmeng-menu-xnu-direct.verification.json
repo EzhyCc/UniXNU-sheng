@@ -1,0 +1,20 @@
+{
+  "image": "ezhy-011-v4-huanmeng-menu-xnu-direct.img",
+  "size": 125317120,
+  "sha256": "f155bbb872dd47eef0406f26b42823b8ba4be48061b8bcdb3bf8c3d9c1eb5009",
+  "base_sha256": "d1d7e9b0cb790978351051fae104a0718e321aa0c96d1826cb65cfa32ec0578b",
+  "initrd_sha256": "13fd81bebbcc3afe8f73514ae0a79c7eeb242d6fbb1822b51fae5b5f876af57a",
+  "outer_manifest_identical": true,
+  "bytes_outside_initrd_identical": true,
+  "decoded_fat_changed_byte_offset": 184952861,
+  "inner_boot": {
+    "timeout": 0,
+    "default": "xnu"
+  },
+  "unchanged_parts": {
+    "Android": "df391f078977636601d342750d6242f9ed448005897693b245e25a51570d34e0",
+    "macOS": "c588aa68562b53341d215686352506b952ca37e3f2bb3eb2ab3412ba17172938",
+    "sheng-dtb": "71de77b1799adf4b58174384e2fb178bb5237365d96a0218a8d35bd07bc3bfa3",
+    "Attached Shim": "5c178e7eda4d37ec8270dfb2ea672521fc65189bed4e91d0f6d81b2dfc925131"
+  }
+}

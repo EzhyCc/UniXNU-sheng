@@ -1,0 +1,367 @@
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Boot.c b/package/UniXNUPkg/Library/UniXNULib/Boot.c
+index 4b1e737..a5bf343 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Boot.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Boot.c
+@@ -6,8 +6,37 @@
+ **/
+ 
+ #include "Internal.h"
++#include <Guid/GlobalVariable.h>
++#include <Guid/ImageAuthentication.h>
++
++// Read only. Missing variables and absent audit records are unknown, not disabled.
++STATIC CHAR8 AuthStatus[80];
++STATIC UINTN AuditCount(UINT32 *Last) {
++  EFI_IMAGE_EXECUTION_INFO_TABLE *Table = NULL;
++  *Last = 99;
++  if (EFI_ERROR(EfiGetSystemConfigurationTable(&gEfiImageSecurityDatabaseGuid,(VOID **)&Table)) ||
++      !Table || Table->NumberOfImages > 128) return MAX_UINTN;
++  UINT8 *Record = (UINT8 *)(Table + 1);
++  for (UINTN I = 0; I < Table->NumberOfImages; I++) {
++    UINT32 Length = ReadUnaligned32((CONST UINT32 *)(Record+4));
++    if (Length < 8 || Length > SIZE_64KB) return MAX_UINTN;
++    *Last = ReadUnaligned32((CONST UINT32 *)Record);
++    Record += Length;
++  }
++  return Table->NumberOfImages;
++}
++STATIC CHAR8 ModeFlag(CHAR16 *Name) {
++  UINT8 Value = 0;
++  UINTN Size = sizeof(Value);
++  if (EFI_ERROR(gRT->GetVariable(Name,&gEfiGlobalVariableGuid,NULL,&Size,&Value)) ||
++      Size != 1 || Value > 1) return '?';
++  return Value ? '1' : '0';
++}
++
++CONST CHAR8 *EzhyStage = "Entry";
+ 
+ #include <Guid/Fdt.h>
++#include <Library/FdtLib.h>
+ #include <Protocol/UniXNULoader.h>
+ 
+ STATIC
+@@ -95,6 +124,22 @@ RunXnu (
+   return Status;
+ }
+ 
++STATIC
++VOID
++TraceStage (
++  IN BOOLEAN On,
++  IN CONST CHAR8 *Stage
++  )
++{
++  CHAR16 Line[96];
++  if (!On || gST == NULL || gST->ConOut == NULL) return;
++  UnicodeSPrint (Line, sizeof (Line), L"\r[EZHY] %a                    ", Stage);
++  gST->ConOut->OutputString (gST->ConOut, Line);
++  gBS->Stall (100000);
++}
++
++#define EZHY_TRACE(x) do { TraceStage (IsAndroid, (x)); EzhyStage = (x); } while (0)
++
+ EFI_STATUS
+ UniXNUBootEntry (
+   IN EFI_HANDLE  ImageHandle,
+@@ -115,6 +160,9 @@ UniXNUBootEntry (
+   CHAR16                     *ExitData;
+   VOID                       *FirmwareFdt;
+ 
++  BOOLEAN IsAndroid = (Entry->Type == UniXNUEntryLinux && Entry->Id != NULL &&
++                       AsciiStrCmp (Entry->Id, "android") == 0);
++  EZHY_TRACE ("Entry");
+   UniXNULog ("boot: entry '%a' (%s)", (Entry->Id != NULL) ? Entry->Id : "?", Entry->Title);
+ 
+   if (Entry->KextConfigError) {
+@@ -138,11 +186,49 @@ UniXNUBootEntry (
+     FirmwareFdt = NULL;
+   }
+ 
++  EZHY_TRACE ("ABL DTB");
+   Status = UniXNUPrepareDeviceTree (Config, Entry, &Fdt, &FdtSize);
+   if (EFI_ERROR (Status)) {
+     return Status;
+   }
+ 
++  // Android needs the live ABL ramdisk including bootconfig.
++  if (Entry->Type == UniXNUEntryLinux && Entry->Id != NULL &&
++      AsciiStrCmp (Entry->Id, "android") == 0) {
++    if (Fdt == NULL || Entry->Initrd != NULL) {
++      Status = EFI_INVALID_PARAMETER;
++      goto Done;
++    }
++    EZHY_TRACE ("ABL initrd");
++  INT32 Node = FdtPathOffset (Fdt, "/chosen");
++    UINT64 Bounds[2];
++    for (UINTN I = 0; I < 2; I++) {
++      INT32 Len;
++      CONST VOID *V = Node < 0 ? NULL : FdtGetProp (Fdt, Node,
++        I ? "linux,initrd-end" : "linux,initrd-start", &Len);
++      if (V == NULL || (Len != 4 && Len != 8)) {
++        UniXNULog ("Android: missing ABL initrd");
++        Status = EFI_NOT_FOUND;
++        goto Done;
++      }
++      Bounds[I] = Len == 4 ? Fdt32ToCpu (ReadUnaligned32 (V)) :
++                              Fdt64ToCpu (ReadUnaligned64 (V));
++    }
++    EZHY_TRACE ("Range");
++  if (Bounds[0] < 0x80000000ULL || Bounds[1] > 0x100000000ULL ||
++        Bounds[1] <= Bounds[0] || Bounds[1] - Bounds[0] < 8 || Bounds[1] - Bounds[0] > SIZE_256MB ||
++        ReadUnaligned64 ((VOID *)(UINTN)Bounds[0]) == 0x315441464E584E55ULL) {
++      Status = EFI_COMPROMISED_DATA;
++      goto Done;
++    }
++    EZHY_TRACE ("LoadFile2");
++  Status = UniXNUInstallInitrd ((VOID *)(UINTN)Bounds[0],
++                                 Bounds[1] - Bounds[0], &InitrdHandle);
++    if (EFI_ERROR (Status)) {
++      goto Done;
++    }
++  }
++
+   if (Entry->Initrd != NULL) {
+     Status = UniXNUReadFile (Entry->Volume, Entry->Initrd, &Initrd, &InitrdSize);
+     if (EFI_ERROR (Status)) {
+@@ -170,6 +256,7 @@ UniXNUBootEntry (
+   // efi and linux: a Linux kernel with the EFI stub is an EFI image whose
+   // command line is its LoadOptions; initrd and DTB are published above.
+   //
++  EZHY_TRACE ("Path");
+   Path = UniXNUResolveImagePath (Entry->Volume, Entry->Path);
+   if (Path == NULL) {
+     UniXNULog ("boot: cannot resolve %s", Entry->Path);
+@@ -178,7 +265,22 @@ UniXNUBootEntry (
+   }
+ 
+   Image  = NULL;
++  EZHY_TRACE ("LoadImage");
++  UINT32 Action;
++  UINTN Before = AuditCount(&Action);
+   Status = gBS->LoadImage (FALSE, ImageHandle, Path, NULL, 0, &Image);
++  if (Status == EFI_ACCESS_DENIED && Entry->Type == UniXNUEntryLinux) {
++    UINTN After = AuditCount(&Action);
++    UINTN DbSize = 0;
++    EFI_STATUS DbStatus = gRT->GetVariable(L"db",&gEfiImageSecurityDatabaseGuid,NULL,&DbSize,NULL);
++    CHAR8 Db[16];
++    if (DbStatus == EFI_BUFFER_TOO_SMALL) AsciiSPrint(Db,sizeof(Db),"%u",(UINT32)DbSize);
++    else AsciiSPrint(Db,sizeof(Db),"%a",DbStatus == EFI_NOT_FOUND ? "none" : "?");
++    AsciiSPrint(AuthStatus,sizeof(AuthStatus),"Load SB%c SM%c DB%a A%u",
++                ModeFlag(L"SecureBoot"),ModeFlag(L"SetupMode"),Db,
++                Before < 128 && After == Before + 1 ? Action : 99U);
++    EzhyStage = AuthStatus;
++  }
+   FreePool (Path);
+   if (EFI_ERROR (Status)) {
+     if ((Status == EFI_SECURITY_VIOLATION) && (Image != NULL)) {
+@@ -189,6 +291,8 @@ UniXNUBootEntry (
+     goto Done;
+   }
+ 
++  EZHY_TRACE ("LoadImage OK");
++
+   if ((Entry->Args != NULL) &&
+       !EFI_ERROR (gBS->HandleProtocol (Image, &gEfiLoadedImageProtocolGuid, (VOID **)&Loaded)))
+   {
+@@ -199,7 +303,9 @@ UniXNUBootEntry (
+   UniXNULog ("boot: starting %s", Entry->Path);
+   ExitData     = NULL;
+   ExitDataSize = 0;
++  EZHY_TRACE ("StartImage");
+   Status       = gBS->StartImage (Image, &ExitDataSize, &ExitData);
++  EZHY_TRACE ("StartImage returned");
+   UniXNULog ("boot: %s returned %r", Entry->Path, Status);
+   if (ExitData != NULL) {
+     FreePool (ExitData);
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Inject.c b/package/UniXNUPkg/Library/UniXNULib/Inject.c
+index 08f07b8..3d8acb1 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Inject.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Inject.c
+@@ -12,6 +12,11 @@
+ #include <Guid/LinuxEfiInitrdMedia.h>
+ #include <IndustryStandard/Acpi.h>
+ #include <Library/FdtLib.h>
++#include <PiDxe.h>
++#include <Library/HobLib.h>
++STATIC CONST EFI_GUID mEntryArgHobGuid = {
++  0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 }
++};
+ #include <Protocol/AcpiTable.h>
+ #include <Protocol/LoadFile2.h>
+ 
+@@ -362,7 +367,20 @@ UniXNUPrepareDeviceTree (
+ 
+   FreeBase = FALSE;
+   if (StrCmp (Entry->Dtb, L"firmware") == 0) {
+-    Status = EfiGetSystemConfigurationTable (&gFdtTableGuid, &Base);
++    // Match UniXNURamDiskDxe: SEC saved the original ABL x0 in the entry HOB.
++    if (Entry->Type == UniXNUEntryLinux && Entry->Id != NULL &&
++        AsciiStrCmp (Entry->Id, "android") == 0) {
++      EFI_HOB_GUID_TYPE *Hob = GetFirstGuidHob (&mEntryArgHobGuid);
++      if (Hob == NULL || GET_GUID_HOB_DATA_SIZE (Hob) < sizeof (UINT64)) {
++        return EFI_NOT_FOUND;
++      }
++      UINT64 Dtb = ReadUnaligned64 ((CONST UINT64 *)GET_GUID_HOB_DATA (Hob));
++      if (Dtb == 0 || (Dtb & 3) != 0) return EFI_COMPROMISED_DATA;
++      Base = (VOID *)(UINTN)Dtb;
++      Status = EFI_SUCCESS;
++    } else {
++      Status = EfiGetSystemConfigurationTable (&gFdtTableGuid, &Base);
++    }
+     if (EFI_ERROR (Status) || (FdtCheckHeader (Base) != 0)) {
+       UniXNULog ("dt: entry wants the firmware DTB but none is installed");
+       return EFI_NOT_FOUND;
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Main.c b/package/UniXNUPkg/Library/UniXNULib/Main.c
+index c54a57a..5827f24 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Main.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Main.c
+@@ -6,6 +6,7 @@
+ **/
+ 
+ #include "Internal.h"
++extern CONST CHAR8 *EzhyStage;
+ 
+ #include <Protocol/SerialIo.h>
+ 
+@@ -163,7 +164,11 @@ UniXNURun (
+     // The payload returned or failed: back to the menu, without the
+     // countdown so a broken default cannot loop on a machine with input.
+     //
+-    UnicodeSPrint (Ui.Notice, sizeof (Ui.Notice), L"'%s' returned: %r", Entry->Title, Status);
++    if (Status == EFI_ACCESS_DENIED && Entry->Type == UniXNUEntryLinux) {
++      UnicodeSPrint(Ui.Notice,sizeof(Ui.Notice),L"0xF %a",EzhyStage);
++    } else {
++    UnicodeSPrint (Ui.Notice, sizeof (Ui.Notice), L"%s / %a / %r (0x%x)", Entry->Title, EzhyStage, Status, (UINT32)Status);
++    }
+     UniXNULog ("menu: entry %u returned %r", (UINT32)Index, Status);
+     gBS->SetWatchdogTimer (0, 0, 0, NULL);
+     Countdown = FALSE;
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Menu.c b/package/UniXNUPkg/Library/UniXNULib/Menu.c
+index e3e4619..bf35447 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Menu.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Menu.c
+@@ -12,6 +12,40 @@
+ **/
+ 
+ #include "Internal.h"
++#define SHARKY_UEFI_TYPES
++#include "Cards.h"
++
++STATIC BOOLEAN
++RenderCards (UNIXNU_UI *Ui, UNIXNU_CONFIG *Config, UINTN Selected, INTN Ms)
++{
++  SHARKY_FB Fb = {NULL,3048,2032,3048,SharkyPixelBgrx};
++  CHAR8 Status[128];
++  if (Ui->Mode != UniXNUUiGraphics || Ui->Gop == NULL ||
++      Ui->Width != Fb.Width || Ui->Height != Fb.Height || Config->EntryCount != 4) return FALSE;
++  CONST CHAR8 *Ids[] = {"android","xnu","reset","shutdown"};
++  for (UINTN I=0; I<4; I++) {
++    if (!Config->Entries[I].Id || AsciiStrCmp(Config->Entries[I].Id,Ids[I])) return FALSE;
++  }
++  Fb.Pixels = AllocatePool (3048 * 2032 * 4);
++  if (!Fb.Pixels) return FALSE;
++  if (Ms == -99) {
++    AsciiSPrint(Status,sizeof(Status),"HyperOS / Boot...");
++  } else if (Ui->Notice[0] != 0) {
++    AsciiSPrint(Status,sizeof(Status),"%s",Ui->Notice);
++  } else if (Ms < 0) {
++    AsciiSPrint(Status,sizeof(Status),"已暂停倒计时  ·  请选择要进入的系统");
++  } else {
++    AsciiSPrint(Status,sizeof(Status),"%u 秒后自动启动 %a",(UINT32)((Ms+999)/1000),
++                Config->DefaultIndex == 0 ? "HyperOS" : "macOS");
++  }
++  PaintCards(&Fb,(UINT32)Selected,(UINT32)Config->DefaultIndex,Status,
++             Ms > 0 && Config->Timeout > 0 ? (UINT32)(Ms / Config->Timeout) : 0);
++  EFI_STATUS Result = Ui->Gop->Blt(Ui->Gop,(EFI_GRAPHICS_OUTPUT_BLT_PIXEL *)Fb.Pixels,
++                                 EfiBltBufferToVideo,0,0,0,0,Fb.Width,Fb.Height,0);
++  FreePool(Fb.Pixels);
++  return !EFI_ERROR(Result);
++}
++
+ 
+ #define TICK_MS             100
+ #define DEFAULT_ROTATE_SEC  2
+@@ -124,6 +158,8 @@ UniXNUMenuRun (
+     RotateMs = DEFAULT_ROTATE_SEC * 1000;
+   }
+ 
++  BOOLEAN Cards = RenderCards(Ui,Config,Selected,RemainingMs);
++  if (!Cards) {
+   UniXNUUiDrawFrame (Ui, Config);
+   for (Index = 0; Index < Count; Index++) {
+     UniXNUUiDrawEntry (Ui, Config, Index, Index == Selected);
+@@ -139,6 +175,7 @@ UniXNUMenuRun (
+     UniXNUUiDrawStatus (Ui, 2, Ui->Notice);
+   }
+ 
++  }
+   UniXNULog (
+     "menu: shown %u entries, default %u '%a', timeout %d ms, input %a, rotate %u ms",
+     (UINT32)Count,
+@@ -174,7 +211,14 @@ UniXNUMenuRun (
+     INTN  Second = (RemainingMs < 0) ? -1 : (RemainingMs + 999) / 1000;
+ 
+     if (Second != LastShownSecond) {
+-      DrawCountdown (Ui, Config, RemainingMs, HasInput);
++      if (Cards) {
++        if (LastShownSecond != -2 && !RenderCards(Ui,Config,Selected,RemainingMs)) {
++          Cards = FALSE;
++          UniXNUUiDrawFrame(Ui,Config);
++          for (Index=0; Index<Count; Index++) UniXNUUiDrawEntry(Ui,Config,Index,Index==Selected);
++        }
++      }
++      if (!Cards) DrawCountdown (Ui, Config, RemainingMs, HasInput);
+       LastShownSecond = Second;
+     }
+ 
+@@ -216,7 +260,7 @@ UniXNUMenuRun (
+         Selected    = Config->DefaultIndex;
+       }
+ 
+-      if ((Key.ScanCode == SCAN_UP) || (Key.UnicodeChar == L'k')) {
++      if ((Cards && Key.ScanCode == SCAN_LEFT) || (Key.ScanCode == SCAN_UP) || (Key.UnicodeChar == L'k')) {
+         Selected = (Selected + Count - 1) % Count;
+       } else if ((Key.ScanCode == SCAN_DOWN) || (Key.UnicodeChar == L'j')) {
+         Selected = (Selected + 1) % Count;
+@@ -236,7 +280,8 @@ UniXNUMenuRun (
+       }
+     }
+ 
+-    if (Selected != Previous) {
++    if (Cards && Selected != Previous) LastShownSecond = -3;
++    if (!Cards && Selected != Previous) {
+       UniXNUUiDrawEntry (Ui, Config, Previous, FALSE);
+       UniXNUUiDrawEntry (Ui, Config, Selected, TRUE);
+     }
+@@ -244,6 +289,10 @@ UniXNUMenuRun (
+ 
+   gBS->SetTimer (Timer, TimerCancel, 0);
+   gBS->CloseEvent (Timer);
++  if (Cards && Selected == 0) {
++    RenderCards(Ui,Config,Selected,-99);
++    gBS->Stall(400000);
++  }
+   return Selected;
+ }
+ 
+diff --git a/package/UniXNUPkg/Library/UniXNULib/UniXNULib.inf b/package/UniXNUPkg/Library/UniXNULib/UniXNULib.inf
+index 2128590..c6cb641 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/UniXNULib.inf
++++ b/package/UniXNUPkg/Library/UniXNULib/UniXNULib.inf
+@@ -40,6 +40,7 @@
+   DebugLib
+   DevicePathLib
+   FdtLib
++  HobLib
+   MemoryAllocationLib
+   PcdLib
+   PrintLib
+@@ -48,6 +49,8 @@
+   UefiRuntimeServicesTableLib
+ 
+ [Guids]
++  gEfiGlobalVariableGuid
++  gEfiImageSecurityDatabaseGuid
+   gEfiFileInfoGuid                ## CONSUMES
+   gFdtTableGuid                   ## SOMETIMES_CONSUMES ## SOMETIMES_PRODUCES
+   gLinuxEfiInitrdMediaGuid        ## SOMETIMES_PRODUCES

@@ -1,0 +1,156 @@
+﻿diff --git a/config/sheng_defconfig b/config/sheng_defconfig
+index c93145f..721a8ef 100644
+--- a/config/sheng_defconfig
++++ b/config/sheng_defconfig
+@@ -11,8 +11,8 @@ CONFIG_KSHIM_LVGL=y
+ # force STAR_CHART into its compact fallback.
+ CONFIG_KSHIM_UI_ROTATION_CCW=0
+ CONFIG_KSHIM_MENU_ENTRY_DURATION_MS=0
+-# 20 logical 3048-pixel rows (3048 * 4 * 20); fits the 4 MiB runtime slot.
+-CONFIG_KSHIM_LVGL_BUFFER_BYTES=243840
++# 8 logical 3048-pixel rows per buffer; the main page draws directly.
++CONFIG_KSHIM_LVGL_BUFFER_BYTES=97536
+ # CONFIG_KSHIM_TOUCH is not set
+ # CONFIG_KSHIM_SMP is not set
+ # CONFIG_KSHIM_UEFI_TEST_MENU is not set
+diff --git a/vendor/kshim/src/core/platform.c b/vendor/kshim/src/core/platform.c
+index 299a2ae..daae364 100644
+--- a/vendor/kshim/src/core/platform.c
++++ b/vendor/kshim/src/core/platform.c
+@@ -2167,6 +2167,10 @@ static int platform_select(uint64_t fdt, const char *const *names,
+         kshim_lvgl_set_entry_roles(&Lvgl, page->roles, page->count);
+         kshim_boot_metrics_record_once(KSHIM_BOOT_STAGE_ENTRIES);
+         kshim_lvgl_set_countdown(&Lvgl, menu.timeout);
++        if (menu.page == MENU_PAGE_MAIN)
++            kshim_lvgl_huanmeng_start(&Lvgl, menu.default_ok);
++        const char *menu_message = NULL;
++        kshim_lvgl_huanmeng_draw(&Lvgl, menu.timeout, menu.timeout, NULL);
+         uint64_t start = get_current_time();
+         for (;;) {
+             menu_frame();
+@@ -2180,6 +2184,7 @@ static int platform_select(uint64_t fdt, const char *const *names,
+                 int result = menu_activate(&menu, (size_t)index, selected, &failure);
+                 if (result == 1) break;
+                 kshim_lvgl_set_countdown(&Lvgl, 0);
++                menu_message = NULL;
+                 if (result == 2) {
+                     page = &menu.pages[menu.page];
+ #if defined(CONFIG_KSHIM_UI_ATLAS) && CONFIG_KSHIM_UI_ATLAS
+@@ -2193,24 +2198,29 @@ static int platform_select(uint64_t fdt, const char *const *names,
+                         break;
+                     }
+                     kshim_lvgl_set_entry_roles(&Lvgl, page->roles, page->count);
++                    if (menu.page == MENU_PAGE_MAIN)
++                        kshim_lvgl_huanmeng_start(&Lvgl, menu.default_ok);
+                 } else {
+                     kshim_lvgl_set_status(&Lvgl, failure);
++                    menu_message = failure;
+                 }
+                 continue;
+             }
+-            if (menu.timeout && menu.default_ok &&
+-                get_current_time() - start >= (uint64_t)menu.timeout) {
++            uint64_t elapsed = get_current_time() - start;
++            if (menu.timeout && menu.default_ok && elapsed >= menu.timeout) {
+                 *selected = menu.original_initial;
+                 break;
+             }
++            uint32_t remaining = elapsed < menu.timeout ? menu.timeout - (uint32_t)elapsed : 0;
++            kshim_lvgl_huanmeng_draw(&Lvgl, remaining, menu.timeout, menu_message);
+             (void)delay(5000);
+         }
+         if (!status) {
+             /* A selection can take a while to hand off to the payload; leave a
+              * visible hint on the last frame instead of a frozen menu. */
+-            kshim_lvgl_set_countdown(&Lvgl, 0);
+-            kshim_lvgl_set_status(&Lvgl, KSHIM_STR_BOOTING);
+-            {
++            if (!kshim_lvgl_huanmeng_active()) {
++                kshim_lvgl_set_countdown(&Lvgl, 0);
++                kshim_lvgl_set_status(&Lvgl, KSHIM_STR_BOOTING);
+                 uint64_t hint_start = get_current_time();
+                 while (get_current_time() - hint_start < 800U) menu_frame();
+             }
+diff --git a/vendor/kshim/src/include/lvgl_port.h b/vendor/kshim/src/include/lvgl_port.h
+index 131f5b3..d6f0561 100644
+--- a/vendor/kshim/src/include/lvgl_port.h
++++ b/vendor/kshim/src/include/lvgl_port.h
+@@ -54,6 +54,10 @@ int kshim_lvgl_ready(const kshim_lvgl_t *Context);
+ /* Consume one Power-confirmed menu choice; NONE means no new confirmation. */
+ kshim_menu_action_t kshim_lvgl_take_selection(kshim_lvgl_t *Context);
+ void kshim_lvgl_set_status(kshim_lvgl_t *Context, const char *Text);
++bool kshim_lvgl_huanmeng_active(void);
++void kshim_lvgl_huanmeng_start(kshim_lvgl_t *Context, bool HasDefault);
++void kshim_lvgl_huanmeng_draw(kshim_lvgl_t *Context, uint32_t Remaining,
++                             uint32_t Timeout, const char *Message);
+ void kshim_lvgl_set_countdown(kshim_lvgl_t *Context, uint32_t timeout_ms);
+ void kshim_lvgl_cancel_countdown(kshim_lvgl_t *Context);
+ /* Atlas UI context. Page uses the platform menu_page_id order
+diff --git a/vendor/kshim/src/ui/lvgl_port.c b/vendor/kshim/src/ui/lvgl_port.c
+index 258dc99..d8d3077 100644
+--- a/vendor/kshim/src/ui/lvgl_port.c
++++ b/vendor/kshim/src/ui/lvgl_port.c
+@@ -17,6 +17,10 @@
+ #include "menu_style.h"
+ #include "menu_style_render.h"
+ #include "menu_design.h"
++#include <menu_locale.h>
++#include "SharkyBootMenu.h"
++
++static SHARKY_FB mHuanmengFb;
+ 
+ #ifndef CONFIG_KSHIM_MENU_ENTRY1
+ #define CONFIG_KSHIM_MENU_ENTRY1 "Boot"
+@@ -134,6 +138,10 @@ static void KshimLvglFlush(lv_display_t *Display, const lv_area_t *Area,
+       lv_display_flush_ready(Display);
+     return;
+   }
++  if (mHuanmengFb.Pixels != NULL) {
++    lv_display_flush_ready(Display);
++    return;
++  }
+   Width = Area->x2 - Area->x1 + 1;
+   Height = Area->y2 - Area->y1 + 1;
+   if (Width <= 0 || Height <= 0 || mDisplay == NULL || mFramebuffer == NULL || mContext == NULL) {
+@@ -265,6 +273,8 @@ static int KshimButtonIndex(const lv_obj_t *Button)
+   return -1;
+ }
+ 
++#include "huanmeng_menu.h"
++
+ static void KshimShowEntry(size_t Index)
+ {
+   if (mContext == NULL || Index >= mContext->EntryCount) return;
+@@ -934,6 +944,10 @@ int kshim_lvgl_set_entries_described(kshim_lvgl_t *Context, const char *const *N
+   for (size_t Index = 0; Index < Count; Index++) {
+     if (Names[Index] == NULL || Names[Index][0] == '\0') return -2;
+   }
++  if (mHuanmengFb.Pixels != NULL) {
++    mHuanmengFb.Pixels = NULL;
++    lv_obj_invalidate(lv_screen_active());
++  }
+   Context->EntryCount = Count;
+   Context->InitialIndex = Initial;
+   Context->DefaultEntries = 0U;
+@@ -1139,6 +1153,7 @@ int kshim_lvgl_has_interacted(const kshim_lvgl_t *Context)
+ void kshim_lvgl_deinit(kshim_lvgl_t *Context)
+ {
+   if (Context == NULL || Context != mContext) return;
++  mHuanmengFb.Pixels = NULL;
+   Context->Ready = 0U;
+   mContext = NULL;
+   lv_deinit();
+diff --git a/vendor/kshim/src/ui/menu_atlas.h b/vendor/kshim/src/ui/menu_atlas.h
+index 9852369..1882e0b 100644
+--- a/vendor/kshim/src/ui/menu_atlas.h
++++ b/vendor/kshim/src/ui/menu_atlas.h
+@@ -281,7 +281,8 @@ static void AtlasBuildNav(void)
+       lv_obj_add_event_cb(Row, AtlasRowFocused, LV_EVENT_ALL, NULL);
+       lv_obj_add_event_cb(Row, AtlasRowClicked, LV_EVENT_CLICKED, (void *)(intptr_t)i);
+       if ((int)i == Parent) lv_obj_add_state(Row, LV_STATE_CHECKED);
+-      lv_group_add_obj((lv_group_t *)mContext->Group, Row);
++      if (i < mContext->EntryCount)
++        lv_group_add_obj((lv_group_t *)mContext->Group, Row);
+     } else if ((int)i == Parent) {
+       lv_obj_add_state(Row, LV_STATE_CHECKED);
+     }

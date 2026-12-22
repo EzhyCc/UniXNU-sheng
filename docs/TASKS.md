@@ -94,3 +94,9 @@
 - 验收标准：给出 gpu-ifpc/gpu-llcc/gpu-dcvs 的代码默认 + 内核命令行实际值矩阵；P1 基线 CPU/GPU/WindowServer 可复查数据；系统设置卡顿归因假设按证据收敛；A/B 每轮单变量、可回退、区分编译通过/真机单次对比/长期日用
 - 当前进展：**参数矩阵已定**——`gpu-dcvs=1` 在 P1/hybrid 命令行均显式开启；`gpu-ifpc` 未设→hybrid 默认关；`gpu-llcc` 未设→hybrid 默认开（P1 无 LLCC/IFPC 实现）；`gpu-bundle-system=0` 防护保持。发现并记录 **hybrid 23:55 刷入后停 UniXNU 菜单、00:02 已回退 fastmenu**（`C:\SGL\kshimc-build\flash-pr183-hybrid.log` / `flash-rollback-fastmenu.log`），A/B 被首启失败阻塞。卡顿假设 H1（DCVS 压频/bright-save 降 floor）与 H2（LLCC 缺失）优先。本轮 SSH 采集被安全策略拦截，设备测量改由用户执行
 - 下一步：用户跑 `DEVICE_MEASURE_PLAN.md` A–E 组命令；DSH 抓 hybrid 失败前屏幕/verbose；确认真机 `kern.bootargs` 的 `gpu-owned-coherent`；hybrid 能启动后执行 B0–B6
+
+## 2026-12-22 EZHY-011 启动器替换归档（Codex / DSH）
+
+- 状态：`bf25-native-os4` 合并版 `10f56306…` 已真机持久验证（VERIFIED）；樱花背景版 `9c2d5913…` 已刷 `boot_a` 并重启，SSH 见 macOS 上线，菜单画面/倒计时待用户确认（DEVICE_TEST）。
+- 归档：`work/P1/ezhy-011/README.md`（源码覆盖、脚本、补丁、校验 JSON、预览；镜像/FD/内核/日志不入库）。本次仅归档与追加记录，未操作设备。
+- 回退与禁忌：回退 `10f56306…` 或旧 kShimC 基线 `7150f4fb…`；不要复刷 `9a3e5aa3…`（小米 Logo 反复重启）或重复已被证否的 Secure Boot/EFI Stub 直接启动路线。

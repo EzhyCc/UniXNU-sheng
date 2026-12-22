@@ -1,0 +1,15 @@
+{
+  "image": "ezhy-011-v4-huanmeng-menu-uefi-ab.img",
+  "size": 125317120,
+  "sha256": "cbec1a6e1ab2079833031ab2773982ee0d248d857be8a00626442760d6daac64",
+  "base_sha256": "f155bbb872dd47eef0406f26b42823b8ba4be48061b8bcdb3bf8c3d9c1eb5009",
+  "donor_sha256": "bf25d70f535b6c97e7297b695fd2e9148b49c03b2b89f1f8c764fa37d032e8df",
+  "baseline_fd_sha256": "67549a34246790e548dac45b1f9bce99020650f64157b477ac61255234e11e79",
+  "donor_fd_sha256": "da7704c575d4b29d85ceecc2c0ab15a2c9d48ef955d96daf5f0a976659c24962",
+  "replaced_byte_range": [
+    52433232,
+    55578960
+  ],
+  "manifest_identical": true,
+  "outside_range_identical": true
+}

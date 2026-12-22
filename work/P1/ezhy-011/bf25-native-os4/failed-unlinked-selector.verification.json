@@ -1,0 +1,17 @@
+{
+  "file": "ezhy-011-bf25-native-os4.img",
+  "size": 114958336,
+  "sha256": "afefd0d0956ce5b3cc96a34ae25b5ef94bf65dedb8da5686cbab77e193d6d471",
+  "donor_sha256": "bf25d70f535b6c97e7297b695fd2e9148b49c03b2b89f1f8c764fa37d032e8df",
+  "stock_sha256": "e6aa3b8fce9fa2c3090e98892091e63e59ac91190cc7d0a1ff75e5ae056126ae",
+  "firmware_sha256": "9f8cc207402e1c4745183efe8551a4748abd35da703a183dae804db077e1d652",
+  "stock_entry_offset": 42336256,
+  "embedded_macos_offset": 47443968,
+  "selector_size": 368,
+  "expanded_kernel_size": 144703488,
+  "donor_dtb_sha256": "e0bb2ed85501cbd45533402c46d829a90c16589d3328c585544cb5194b68ec15",
+  "stock_body_after_selector_identical": true,
+  "donor_menu_layout_and_xnu_entry_preserved": true,
+  "macos_payload_fat_changes_only_in_os4_config": true,
+  "hardware_tested": false
+}

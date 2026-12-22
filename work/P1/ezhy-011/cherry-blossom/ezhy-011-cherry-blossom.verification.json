@@ -1,0 +1,17 @@
+{
+  "file": "ezhy-011-cherry-blossom.img",
+  "size": 115118080,
+  "sha256": "9c2d5913891335586fcae78d164425bffb318cabe0df17c4216a28a1052e56b3",
+  "donor_sha256": "bf25d70f535b6c97e7297b695fd2e9148b49c03b2b89f1f8c764fa37d032e8df",
+  "stock_sha256": "e6aa3b8fce9fa2c3090e98892091e63e59ac91190cc7d0a1ff75e5ae056126ae",
+  "firmware_sha256": "8a869b9e5ce2fd95e7da9f641fa58c4cc54dbc742aa013244d2dbf2773d0242d",
+  "stock_entry_offset": 42336256,
+  "embedded_macos_offset": 47443968,
+  "selector_size": 368,
+  "expanded_kernel_size": 144703488,
+  "donor_dtb_sha256": "e0bb2ed85501cbd45533402c46d829a90c16589d3328c585544cb5194b68ec15",
+  "stock_body_after_selector_identical": true,
+  "xnu_entry_and_utilities_preserved": true,
+  "macos_payload_fat_changes_only_in_menu_config": true,
+  "hardware_tested": false
+}

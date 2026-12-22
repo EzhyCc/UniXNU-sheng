@@ -1,0 +1,21 @@
+{
+  "image": "ezhy-011-v4-huanmeng-menu-focus.img",
+  "size": 125317120,
+  "sha256": "d1d7e9b0cb790978351051fae104a0718e321aa0c96d1826cb65cfa32ec0578b",
+  "baseline_sha256": "7150f4fb38caf9c0749ee3532b4c7ba0efbaa34f627f9520f2bb8b97a7dc1cb6",
+  "replaced_byte_range": [
+    48107520,
+    52301824
+  ],
+  "outside_range_identical": true,
+  "manifest_identical": true,
+  "default_entry": 0,
+  "timeout_ms": 5000,
+  "parts": {
+    "Android": "df391f078977636601d342750d6242f9ed448005897693b245e25a51570d34e0",
+    "macOS": "c588aa68562b53341d215686352506b952ca37e3f2bb3eb2ab3412ba17172938",
+    "sheng-dtb": "71de77b1799adf4b58174384e2fb178bb5237365d96a0218a8d35bd07bc3bfa3",
+    "initrd": "63e6f2d096a98fb415ccf0a779ed2e7a3c1c51fe37637b5a50786b7240917106",
+    "Attached Shim": "5c178e7eda4d37ec8270dfb2ea672521fc65189bed4e91d0f6d81b2dfc925131"
+  }
+}
