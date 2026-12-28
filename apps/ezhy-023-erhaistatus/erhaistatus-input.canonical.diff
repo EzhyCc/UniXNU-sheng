@@ -1,0 +1,72 @@
+diff --git a/src/Profile.m b/src/Profile.m
+index a7ed47b..154228c 100644
+--- a/src/Profile.m
++++ b/src/Profile.m
+@@ -68,6 +68,7 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+     ErhaiSourceKind _kind;
+     double _scale;
+     id _literal;
++    NSArray<ErhaiSource *> *_indexed;
+     NSString *_sysctlName;
+     int _mib[CTL_MAXNAME];
+     size_t _mibLength;
+@@ -85,6 +86,18 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+         s->_literal = spec;
+         return s;
+     }
++    if ([spec isKindOfClass:[NSArray class]]) {
++        if (![spec count] || [spec count] > kMaxExpanded) return nil;
++        NSMutableArray *items = [NSMutableArray array];
++        for (id item in spec) {
++            if (![item isKindOfClass:[NSDictionary class]] || !stringValue(item[@"sysctl"])) return nil;
++            ErhaiSource *source = [self sourceFrom:item services:services where:where];
++            if (!source) return nil;
++            [items addObject:source];
++        }
++        s->_indexed = [items copy];
++        return s;
++    }
+     if (![spec isKindOfClass:[NSDictionary class]]) return nil;
+     warnUnknown(spec, @[@"sysctl", @"iokit", @"key", @"scale"], where);
+     if ([spec[@"scale"] isKindOfClass:[NSNumber class]]) s->_scale = [spec[@"scale"] doubleValue];
+@@ -145,6 +158,7 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+ }
+ 
+ - (NSUInteger)count {
++    if (_indexed) return _indexed.count;
+     if (![self resolve]) return 0;
+     return _kind == ErhaiSourceIOKit ? _paths.count : 1;
+ }
+@@ -163,6 +177,7 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+ }
+ 
+ - (BOOL)read:(double *)value at:(NSUInteger)index {
++    if (_indexed) return index < _indexed.count && [_indexed[index] read:value];
+     if (![self resolve]) return NO;
+     double v = 0;
+     switch (_kind) {
+diff --git a/src/SystemMetrics.m b/src/SystemMetrics.m
+index e82f339..eb15088 100644
+--- a/src/SystemMetrics.m
++++ b/src/SystemMetrics.m
+@@ -478,7 +478,7 @@ static BOOL readLimit(ErhaiSource *source, double *value, NSUInteger index) {
+         double max = 0;
+         c->freqValid = [_clusterFreq read:&c->mhz at:d];
+         BOOL hasMax = readLimit(_clusterMaxFreq, &max, d);
+-        if (!readLimit(_clusterLimitFreq, &c->limitMhz, d)) c->limitMhz = hasMax ? max : 0.0;
++        if (!readLimit(_clusterLimitFreq, &c->limitMhz, d)) c->limitMhz = !_clusterLimitFreq && hasMax ? max : 0.0;
+         order[d] = hasMax ? max : c->mhz;
+     }
+     // Fastest first, the order of hw.perflevelN and of the profile's names.
+@@ -543,7 +543,10 @@ static BOOL readLimit(ErhaiSource *source, double *value, NSUInteger index) {
+ 
+     if (what & ErhaiDetailHardware) {
+         out.gpuFreqValid = readLimit(_gpuMaxFreq, &out.gpuMaxMhz, 0);
+-        if (!readLimit(_gpuLimitFreq, &out.gpuLimitMhz, 0)) out.gpuLimitMhz = 0.0;
++        if (!readLimit(_gpuLimitFreq, &out.gpuLimitMhz, 0)) {
++            out.gpuLimitMhz = 0.0;
++            if (_gpuLimitFreq) out.gpuFreqValid = NO;
++        }
+         double irq = 0;
+         out.gpuIrqActive = [_gpuIrq read:&irq] && irq != 0;
+         out.gpuTempValid = [_gpuTemp read:&out.gpuTempC];

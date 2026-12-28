@@ -1,0 +1,852 @@
+diff --git a/build.py b/build.py
+index 9847a86..16c9d18 100644
+--- a/build.py
++++ b/build.py
+@@ -61,6 +61,8 @@ def info_plist(version, commit):
+         info['CFBundleShortVersionString'] = info['CFBundleVersion'] = version
+     if commit:
+         info['ErhaiStatusCommit'] = commit
++    if os.environ.get('ERHAI_OFFLINE_BUILD') == '1':
++        info['ErhaiStatusOfflineBuild'] = True
+     return info
+ 
+ 
+@@ -100,6 +102,9 @@ def build(output, entitlements=None):
+     shutil.copyfile(ROOT / 'resources/AppIcon.icns', resources / 'AppIcon.icns')
+     for lang in LANGUAGES:
+         shutil.copytree(ROOT / f'resources/{lang}.lproj', resources / f'{lang}.lproj', copy_function=shutil.copyfile)
++    bundled_profile = ROOT / 'resources' / 'profile.json5'
++    if bundled_profile.is_file():
++        shutil.copyfile(bundled_profile, resources / 'profile.json5')
+ 
+     sign = [*signer, 'sign', '--config-file', '/dev/null']
+     if entitlements:
+diff --git a/resources/en.lproj/Localizable.strings b/resources/en.lproj/Localizable.strings
+index d3374e4..5595155 100644
+--- a/resources/en.lproj/Localizable.strings
++++ b/resources/en.lproj/Localizable.strings
+@@ -159,3 +159,4 @@
+ "login.errorTitle" = "Unable to Change Open at Login";
+ "about.profile.device" = "Device profile: %@";
+ "about.profile.generic" = "Device profile: generic Mac defaults";
++"about.offlineBuild" = "Offline custom build · Automatic updates are off. Install the upstream ErhaiStatus release for updates.";
+diff --git a/resources/profile.json5 b/resources/profile.json5
+new file mode 100644
+index 0000000..b013156
+--- /dev/null
++++ b/resources/profile.json5
+@@ -0,0 +1,9 @@
++{
++  "schema": 1,
++  "device": { "symbol": "ipad.landscape", "name": "Xiaomi Pad 6S Pro 12.4" },
++  "hardware": {
++    "gpu_name": "Adreno 740",
++    "cpu_temp": { "unixnu_diag": "cpu" },
++    "gpu_temp": { "unixnu_diag": "gpu" }
++  }
++}
+diff --git a/resources/zh-Hans.lproj/Localizable.strings b/resources/zh-Hans.lproj/Localizable.strings
+index ee724e7..849567d 100644
+--- a/resources/zh-Hans.lproj/Localizable.strings
++++ b/resources/zh-Hans.lproj/Localizable.strings
+@@ -159,3 +159,4 @@
+ "login.errorTitle" = "无法更改登录时打开";
+ "about.profile.device" = "设备配置：%@";
+ "about.profile.generic" = "设备配置：通用 Mac 默认配置";
++"about.offlineBuild" = "离线定制构建 · 已关闭自动更新；需要更新请安装上游原版 ErhaiStatus。";
+diff --git a/resources/zh-Hant.lproj/Localizable.strings b/resources/zh-Hant.lproj/Localizable.strings
+index 6088cc1..07f2d48 100644
+--- a/resources/zh-Hant.lproj/Localizable.strings
++++ b/resources/zh-Hant.lproj/Localizable.strings
+@@ -159,3 +159,4 @@
+ "login.errorTitle" = "無法更改登入時開啟設定";
+ "about.profile.device" = "裝置設定：%@";
+ "about.profile.generic" = "裝置設定：通用 Mac 預設設定";
++"about.offlineBuild" = "離線自訂建置 · 已關閉自動更新；需要更新請安裝上游原版 ErhaiStatus。";
+diff --git a/src/PlatformVersion.h b/src/PlatformVersion.h
+new file mode 100644
+index 0000000..bbe56a4
+--- /dev/null
++++ b/src/PlatformVersion.h
+@@ -0,0 +1,108 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++// Helpers for validating platform version strings and reading the GPU-addon size reported by the booted kernel.
++#pragma once
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++#include <string.h>
++
++// Accepts one optional leading v/V, 2 to 4 dot-separated numeric components (1 to 6 digits each), and rejects an
++// all-zero value or any trailing text. Writes the normal form (no leading v) into out.
++static inline bool erhai_version_normalize(const char *input, char *out, size_t out_size) {
++    if (!input || !out || out_size < 2) return false;
++    const char *p = input;
++    while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') ++p;
++    if (*p == 'v' || *p == 'V') ++p;
++    const char *start = p;
++    int components = 1, digits = 0, nonzero = 0;
++    while (*p) {
++        char c = *p;
++        if (c >= '0' && c <= '9') {
++            if (digits >= 6) return false;
++            ++digits;
++            if (c != '0') nonzero = 1;
++            ++p;
++        } else if (c == '.') {
++            if (digits == 0 || components >= 4) return false;
++            ++components;
++            digits = 0;
++            ++p;
++        } else {
++            break;
++        }
++    }
++    const char *tail = p;
++    while (*tail == ' ' || *tail == '\t' || *tail == '\r' || *tail == '\n') ++tail;
++    if (*tail != '\0' || digits == 0 || components < 2 || !nonzero) return false;
++    size_t len = (size_t)(p - start);
++    if (len == 0 || len + 1 > out_size) return false;
++    memcpy(out, start, len);
++    out[len] = '\0';
++    return true;
++}
++
++// Finds "GpuAddon 0x<base>+0x<size>" in kern.boot_payload_memory and returns <size>.
++static inline bool erhai_gpu_addon_bytes(const char *text, uint64_t *out) {
++    if (!text || !out) return false;
++    const char *p = strstr(text, "GpuAddon 0x");
++    if (!p) return false;
++    p += 11;
++    const char *q = p;
++    while ((*q >= '0' && *q <= '9') || (*q >= 'a' && *q <= 'f') || (*q >= 'A' && *q <= 'F')) ++q;
++    if (q == p || *q != '+') return false;
++    ++q;
++    if (q[0] != '0' || (q[1] != 'x' && q[1] != 'X')) return false;
++    q += 2;
++    uint64_t value = 0;
++    int digits = 0;
++    for (;; ++q) {
++        int d;
++        if (*q >= '0' && *q <= '9') d = *q - '0';
++        else if (*q >= 'a' && *q <= 'f') d = *q - 'a' + 10;
++        else if (*q >= 'A' && *q <= 'F') d = *q - 'A' + 10;
++        else break;
++        if (value > (UINT64_MAX - (uint64_t)d) / 16) return false;
++        value = value * 16 + (uint64_t)d;
++        ++digits;
++    }
++    if (digits == 0 || value == 0) return false;
++    if (*q != '\0' && *q != ' ' && *q != '\n' && *q != '\r') return false;
++    *out = value;
++    return true;
++}
++
++// Reads the quoted VERSION constant from the embedded ezhy-update.py text.
++static inline bool erhai_parse_update_tool_version(const char *text, char *out, size_t out_size) {
++    if (!text || !out || out_size < 2) return false;
++    const char *line = text;
++    while (*line) {
++        const char *end = strchr(line, '\n');
++        if (!end) end = line + strlen(line);
++        const char *p = line;
++        while (p < end && (*p == ' ' || *p == '\t')) ++p;
++        if (end - p > 7 && !strncmp(p, "VERSION", 7)) {
++            p += 7;
++            if (*p != ' ' && *p != '\t') goto next;
++            while (p < end && (*p == ' ' || *p == '\t')) ++p;
++            if (p < end && *p == '=') {
++                ++p;
++                while (p < end && (*p == ' ' || *p == '\t')) ++p;
++                if (p < end && (*p == '"' || *p == '\'')) {
++                    char quote = *p++;
++                    char raw[64];
++                    size_t n = 0;
++                    while (p < end && *p != quote) {
++                        if (n + 1 >= sizeof(raw)) break;
++                        raw[n++] = *p++;
++                    }
++                    raw[n] = '\0';
++                    if (p < end && *p == quote) return erhai_version_normalize(raw, out, out_size);
++                }
++            }
++        }
++    next:
++        if (!*end) break;
++        line = end + 1;
++    }
++    return false;
++}
+diff --git a/src/Profile.h b/src/Profile.h
+index e3fad87..cc3846a 100644
+--- a/src/Profile.h
++++ b/src/Profile.h
+@@ -81,6 +81,8 @@ extern NSString *const kErhaiSlotBrightness;
+ 
+ @property (nonatomic, readonly, copy, nullable) NSString *path;
+ @property (nonatomic, readonly, copy, nullable) NSString *deviceSymbol;
++// Optional display name from device.name; nil when missing, blank or not a string.
++@property (nonatomic, readonly, copy, nullable) NSString *deviceName;
+ 
+ // The platform is a GitHub repository, "owner/name": its name, author and page follow from it.
+ @property (nonatomic, readonly, copy, nullable) NSString *platformGithub;
+diff --git a/src/Profile.m b/src/Profile.m
+index 154228c..59f145c 100644
+--- a/src/Profile.m
++++ b/src/Profile.m
+@@ -1,5 +1,8 @@
+ // SPDX-License-Identifier: BSD-2-Clause-Patent
+ #import "Profile.h"
++#import "UnixnuThermalDiag.h"
++#import "PlatformVersion.h"
++#include <CommonCrypto/CommonDigest.h>
+ #include <os/log.h>
+ #include <sys/sysctl.h>
+ 
+@@ -47,6 +50,89 @@ static NSString *stringValue(id v) {
+     return [v isKindOfClass:[NSString class]] && [v length] > 0 ? v : nil;
+ }
+ 
++static NSString *trimmedString(id v) {
++    if (![v isKindOfClass:[NSString class]]) return nil;
++    NSString *s = [(NSString *)v stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
++    return s.length > 0 ? s : nil;
++}
++
++static BOOL fileSHA256Equals(NSString *path, const char *expectedHex) {
++    NSData *data = [NSData dataWithContentsOfFile:path];
++    if (!data || data.length > UINT32_MAX) return NO;
++    unsigned char digest[CC_SHA256_DIGEST_LENGTH];
++    CC_SHA256(data.bytes, (CC_LONG)data.length, digest);
++    char hex[CC_SHA256_DIGEST_LENGTH * 2 + 1];
++    for (unsigned i = 0; i < CC_SHA256_DIGEST_LENGTH; ++i) snprintf(hex + i * 2, 3, "%02x", digest[i]);
++    hex[CC_SHA256_DIGEST_LENGTH * 2] = '\0';
++    return strcmp(hex, expectedHex) == 0;
++}
++
++static BOOL bootGPUAddonBytes(uint64_t *out) {
++    size_t sz = 0;
++    if (sysctlbyname("kern.boot_payload_memory", NULL, &sz, NULL, 0) != 0 || sz == 0 || sz > (64 * 1024)) return NO;
++    char *buf = malloc(sz + 1);
++    if (!buf) return NO;
++    size_t got = sz;
++    BOOL ok = sysctlbyname("kern.boot_payload_memory", buf, &got, NULL, 0) == 0 && got <= sz;
++    if (ok) {
++        buf[got] = '\0';
++        ok = erhai_gpu_addon_bytes(buf, out);
++    }
++    free(buf);
++    return ok;
++}
++
++// A running-image version is accepted only when the addon size in kern.boot_payload_memory (reported by the booted
++// kernel) and the hash of a marker materialized from that same GPU addon both match a known release build.
++typedef struct {
++    uint64_t addonBytes;
++    const char *markerPath;
++    const char *markerSHA256;
++    BOOL markerIsPlist;
++    const char *version;
++} ErhaiShengRelease;
++
++static const ErhaiShengRelease kErhaiShengReleases[] = {
++    // EZHY-029 v1.0.2.5: addon 17,655,600 B, /private/var/ngpu/bin/ezhy-update.py VERSION "v1.0.2.5".
++    { 17655600ULL, "/private/var/ngpu/bin/ezhy-update.py",
++      "c2c03a80417503bd51a165babbe2b861063866c6ad9f18669937b577b2451584", NO, "1.0.2.5" },
++    // EZHY-031 v1.0.2.6: addon 17,714,376 B, EZHYUpdates.app Info.plist EZHYReleaseVersion "v1.0.2.6".
++    { 17714376ULL, "/private/var/ngpu/bin/EZHYUpdates.app/Contents/Info.plist",
++      "2f8961e707ddee3debcf527e5259220e5f5ec2d211a55dda8802c1738a3e9cbc", YES, "1.0.2.6" },
++};
++
++static NSString *runningShengPlatformVersion(void) {
++    uint64_t addon = 0;
++    if (!bootGPUAddonBytes(&addon)) return nil;
++    for (size_t i = 0; i < sizeof(kErhaiShengReleases) / sizeof(kErhaiShengReleases[0]); ++i) {
++        const ErhaiShengRelease *r = &kErhaiShengReleases[i];
++        if (addon != r->addonBytes) continue;
++        NSString *path = @(r->markerPath);
++        if (!fileSHA256Equals(path, r->markerSHA256)) continue;
++        NSString *raw = nil;
++        if (r->markerIsPlist) {
++            NSData *data = [NSData dataWithContentsOfFile:path];
++            id plist = data ? [NSPropertyListSerialization propertyListWithData:data options:NSPropertyListImmutable
++                                                                          format:NULL error:NULL] : nil;
++            if ([plist isKindOfClass:[NSDictionary class]]) {
++                raw = plist[@"EZHYReleaseVersion"] ?: plist[@"CFBundleShortVersionString"];
++            }
++        } else {
++            NSString *text = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:nil];
++            char parsed[64];
++            if (text && erhai_parse_update_tool_version(text.UTF8String, parsed, sizeof(parsed))) {
++                raw = [NSString stringWithUTF8String:parsed];
++            }
++        }
++        char normalized[64];
++        if (raw && erhai_version_normalize(raw.UTF8String, normalized, sizeof(normalized)) &&
++            strcmp(normalized, r->version) == 0) {
++            return [NSString stringWithUTF8String:normalized];
++        }
++    }
++    return nil;
++}
++
+ // A display parameter (an IODisplayParameters member) holds min, max and value: read as a percentage.
+ static BOOL numberFromRegistry(id v, double *out) {
+     if (![v isKindOfClass:[NSDictionary class]]) return ErhaiRegDouble(v, out);
+@@ -62,6 +148,7 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+     ErhaiSourceLiteral,
+     ErhaiSourceSysctl,
+     ErhaiSourceIOKit,
++    ErhaiSourceUnixnuDiag,
+ };
+ 
+ @implementation ErhaiSource {
+@@ -69,6 +156,7 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+     double _scale;
+     id _literal;
+     NSArray<ErhaiSource *> *_indexed;
++    int _diagField;
+     NSString *_sysctlName;
+     int _mib[CTL_MAXNAME];
+     size_t _mibLength;
+@@ -99,8 +187,23 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+         return s;
+     }
+     if (![spec isKindOfClass:[NSDictionary class]]) return nil;
+-    warnUnknown(spec, @[@"sysctl", @"iokit", @"key", @"scale"], where);
++    warnUnknown(spec, @[@"sysctl", @"iokit", @"key", @"scale", @"unixnu_diag"], where);
+     if ([spec[@"scale"] isKindOfClass:[NSNumber class]]) s->_scale = [spec[@"scale"] doubleValue];
++    NSString *diagField = stringValue(spec[@"unixnu_diag"]);
++    if (diagField) {
++        if ([diagField isEqualToString:@"cpu"]) {
++            s->_kind = ErhaiSourceUnixnuDiag;
++            s->_diagField = ErhaiUnixnuThermalCpu;
++            return s;
++        }
++        if ([diagField isEqualToString:@"gpu"]) {
++            s->_kind = ErhaiSourceUnixnuDiag;
++            s->_diagField = ErhaiUnixnuThermalGpu;
++            return s;
++        }
++        os_log(profileLog(), "ignoring %{public}@: unixnu_diag expects cpu or gpu", where);
++        return nil;
++    }
+     NSString *sysctlName = stringValue(spec[@"sysctl"]);
+     NSString *className = stringValue(spec[@"iokit"]);
+     NSString *key = stringValue(spec[@"key"]);
+@@ -135,7 +238,7 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+                 _mibLength = length;
+             }
+             return YES;
+-        case ErhaiSourceIOKit:
++        case ErhaiSourceIOKit: {
+             if (_paths) return YES;
+             io_service_t svc = _service.service;
+             if (!svc) return NO;
+@@ -153,6 +256,11 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+             }
+             _paths = [paths copy];
+             return YES;
++        }
++        case ErhaiSourceUnixnuDiag: {
++            size_t sz = 0;
++            return sysctlbyname("kern.unixnu_disp_diag", NULL, &sz, NULL, 0) == 0 && sz > 0;
++        }
+     }
+     return NO;
+ }
+@@ -199,6 +307,22 @@ typedef NS_ENUM(uint8_t, ErhaiSourceKind) {
+             if (index >= _paths.count || !numberFromRegistry([self leafAt:index], &v)) return NO;
+             break;
+         }
++        case ErhaiSourceUnixnuDiag: {
++            if (index > 0) return NO;
++            size_t sz = 0;
++            if (sysctlbyname("kern.unixnu_disp_diag", NULL, &sz, NULL, 0) != 0 || sz == 0 || sz > (1u << 20)) return NO;
++            char *buf = malloc(sz + 1);
++            if (!buf) return NO;
++            size_t got = sz;
++            BOOL ok = sysctlbyname("kern.unixnu_disp_diag", buf, &got, NULL, 0) == 0 && got <= sz;
++            if (ok) {
++                buf[got] = '\0';
++                ok = erhai_unixnu_thermal_parse(buf, (ErhaiUnixnuThermalField)_diagField, &v);
++            }
++            free(buf);
++            if (!ok) return NO;
++            break;
++        }
+     }
+     *value = v * _scale;
+     return YES;
+@@ -281,6 +405,9 @@ static NSArray<NSString *> *profileCandidates(void) {
+     for (NSString *base in @[NSHomeDirectory(), @"/"]) {
+         [paths addObject:[base stringByAppendingPathComponent:@"Library/Application Support/ErhaiStatus/profile.json5"]];
+     }
++    // A profile shipped inside this app bundle, used when no user or system profile takes precedence.
++    NSString *bundled = [[NSBundle mainBundle] pathForResource:@"profile" ofType:@"json5"];
++    if (bundled) [paths addObject:bundled];
+     return paths;
+ }
+ 
+@@ -308,8 +435,9 @@ static NSArray<NSString *> *profileCandidates(void) {
+                         @"default_prefs"], @"the profile");
+ 
+     NSDictionary *device = [root[@"device"] isKindOfClass:[NSDictionary class]] ? root[@"device"] : @{};
+-    warnUnknown(device, @[@"symbol"], @"device");
++    warnUnknown(device, @[@"symbol", @"name"], @"device");
+     _deviceSymbol = stringValue(device[@"symbol"]);
++    _deviceName = trimmedString(device[@"name"]);
+ 
+     NSDictionary *platform = [root[@"platform"] isKindOfClass:[NSDictionary class]] ? root[@"platform"] : @{};
+     warnUnknown(platform, @[@"github", @"directory", @"upgrade", @"manages_app"], @"platform");
+@@ -328,6 +456,7 @@ static NSArray<NSString *> *profileCandidates(void) {
+         _noticesURL = [NSURL fileURLWithPath:[directory stringByAppendingPathComponent:@"NOTICE"]];
+     }
+     _managesApp = [platform[@"manages_app"] isEqual:@YES];
++    if (!directory && !_platformVersion) _platformVersion = runningShengPlatformVersion();
+ 
+     NSMutableDictionary<NSString *, ErhaiService *> *services = [NSMutableDictionary dictionary];
+     NSDictionary *hardware = [root[@"hardware"] isKindOfClass:[NSDictionary class]] ? root[@"hardware"] : @{};
+@@ -429,8 +558,14 @@ static NSArray<NSString *> *profileCandidates(void) {
+     for (NSString *raw in [text componentsSeparatedByCharactersInSet:[NSCharacterSet newlineCharacterSet]]) {
+         NSString *line = [raw stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceCharacterSet]];
+         if (line.length == 0) continue;
+-        if (!_platformVersion) _platformVersion = line;
+-        else if ([line hasPrefix:@"commit="]) _platformCommit = [line substringFromIndex:7];
++        if ([line hasPrefix:@"commit="]) {
++            _platformCommit = [line substringFromIndex:7];
++            continue;
++        }
++        char normalized[64];
++        if (!_platformVersion && erhai_version_normalize(line.UTF8String, normalized, sizeof(normalized))) {
++            _platformVersion = [NSString stringWithUTF8String:normalized];
++        }
+     }
+ }
+ 
+diff --git a/src/StatusFormat.h b/src/StatusFormat.h
+index 82c5cd5..a9582e0 100644
+--- a/src/StatusFormat.h
++++ b/src/StatusFormat.h
+@@ -362,9 +362,14 @@ static inline NSString *ErhaiTimeLeft(unsigned minutes, BOOL toFull) {
+ /* A release's version, with its commit when known; a build without a version is a development build. */
+ static inline NSString *ErhaiVersionLabel(NSString *version, NSString *commit) {
+     NSString *shortCommit = commit.length > 7 ? [commit substringToIndex:7] : commit;
+-    if (version) {
+-        NSString *v = [@"v" stringByAppendingString:version];
+-        return shortCommit.length ? ErhaiJoin(@[v, shortCommit]) : v;
++    if (version.length > 0) {
++        NSString *base = version;
++        unichar first = [base characterAtIndex:0];
++        if (first == 'v' || first == 'V') base = [base substringFromIndex:1];
++        if (base.length > 0) {
++            NSString *v = [@"v" stringByAppendingString:base];
++            return shortCommit.length ? ErhaiJoin(@[v, shortCommit]) : v;
++        }
+     }
+     return shortCommit.length ? [NSString stringWithFormat:L(@"version.devCommit"), shortCommit] : L(@"version.dev");
+ }
+diff --git a/src/StatusPopoverView.h b/src/StatusPopoverView.h
+index ca3090b..9ea7002 100644
+--- a/src/StatusPopoverView.h
++++ b/src/StatusPopoverView.h
+@@ -23,6 +23,8 @@ CGFloat ErhaiPopoverMaxHeightForVisibleHeight(CGFloat visibleHeight);
+ @property (nonatomic, copy) NSString *macOSLabel;
+ @property (nonatomic, copy, nullable) NSString *platformVersion;
+ @property (nonatomic, copy, nullable) NSString *platformCommit;
++// YES when a platform update controller exists and the version pill can open its details.
++@property (nonatomic) BOOL platformClickable;
+ // The platform's author, else the app's.
+ @property (nonatomic, copy, nullable) NSString *author;
+ @property (nonatomic, copy) NSArray<NSString *> *clusterNames;
+diff --git a/src/StatusPopoverView.m b/src/StatusPopoverView.m
+index 32811b6..b4cf634 100644
+--- a/src/StatusPopoverView.m
++++ b/src/StatusPopoverView.m
+@@ -953,7 +953,7 @@ static void appendSmoothCurve(CGContextRef ctx, const CGPoint pts[kErhaiSparklin
+                         controls:(NSArray<ErhaiControl *> *)controls {
+     ErhaiPanelModel *m = [[ErhaiPanelModel alloc] init];
+     ErhaiPowerSample power = [metrics readPowerFull:NO];
+-    m.deviceName = metrics.machineName;
++    m.deviceName = profile.deviceName ?: metrics.machineName;
+     m.deviceSymbol = profile.deviceSymbol ?: (power.valid && power.batteryInstalled ? @"laptopcomputer"
+                                                                                       : @"desktopcomputer");
+     NSOperatingSystemVersion v = NSProcessInfo.processInfo.operatingSystemVersion;
+@@ -962,6 +962,8 @@ static void appendSmoothCurve(CGContextRef ctx, const CGPoint pts[kErhaiSparklin
+         : [NSString stringWithFormat:@"macOS %ld.%ld", (long)v.majorVersion, (long)v.minorVersion];
+     m.platformVersion = profile.platformVersion;
+     m.platformCommit = profile.platformCommit;
++    BOOL offlineBuild = [[NSBundle.mainBundle objectForInfoDictionaryKey:@"ErhaiStatusOfflineBuild"] boolValue];
++    m.platformClickable = !offlineBuild && profile.platformGithub.length > 0 && profile.platformVersion.length > 0;
+     m.author = profile.platformAuthor ?: [NSBundle.mainBundle objectForInfoDictionaryKey:@"ErhaiStatusAuthor"];
+     m.clusterNames = metrics.clusterNames;
+     m.gpuName = metrics.gpuName;
+@@ -1197,8 +1199,8 @@ static NSTextField *addLabel(NSView *parent, NSFont *font, NSColor *color, NSTex
+ 
+     __weak typeof(self) weakSelf = self;
+     _versionPill = [[ErhaiPillView alloc] initWithSize:ErhaiPillSmall style:ErhaiPillStylePlain];
+-    _versionPill.onAction = ^{ [weakSelf.delegate popoverRequestShowChangelog]; };
+-    _versionPill.hidden = _model.platformVersion == nil;
++    _versionPill.onAction = _model.platformClickable ? ^{ [weakSelf.delegate popoverRequestShowChangelog]; } : nil;
++    _versionPill.hidden = _model.platformVersion.length == 0;
+     [_headerRow addSubview:_versionPill];
+ 
+     _macOSField = addLabel(_headerRow, bodyFont(), [NSColor secondaryLabelColor], NSTextAlignmentLeft, NSZeroRect);
+@@ -1220,9 +1222,15 @@ static NSTextField *addLabel(NSView *parent, NSFont *font, NSColor *color, NSTex
+ }
+ 
+ - (void)layoutHeader {
+-    _titleLabel.frame = NSMakeRect(44.0, 1.0, labelWidth(_titleLabel, _titleLabel.stringValue), 18.0);
+-    CGFloat pillX = NSMaxX(_titleLabel.frame) + 6.0;
+-    _versionPill.frame = NSMakeRect(pillX, 2.0, MIN(_versionPill.fittedWidth, kInnerWidth - 34.0 - pillX), 16.0);
++    const CGFloat titleX = 44.0, pillGap = 6.0, rightLimit = kInnerWidth - 26.0 - 6.0;
++    CGFloat titleMax = rightLimit - titleX;
++    CGFloat pillW = 0.0;
++    if (!_versionPill.hidden && _model.platformVersion.length > 0) {
++        pillW = MIN(_versionPill.fittedWidth, MAX(0.0, rightLimit - titleX - pillGap));
++        titleMax = MAX(0.0, rightLimit - titleX - pillGap - pillW);
++    }
++    _titleLabel.frame = NSMakeRect(titleX, 1.0, MIN(labelWidth(_titleLabel, _titleLabel.stringValue), titleMax), 18.0);
++    if (pillW > 0.0) _versionPill.frame = NSMakeRect(NSMaxX(_titleLabel.frame) + pillGap, 2.0, pillW, 16.0);
+     _macOSField.frame = NSMakeRect(44.0, 20.0, labelWidth(_macOSField, _macOSField.stringValue), 16.0);
+     _authorPill.frame = NSMakeRect(NSMaxX(_macOSField.frame) + 4.0, 20.0, _authorPill.fittedWidth, 16.0);
+ }
+@@ -1881,6 +1889,7 @@ static NSBitmapImageRep *bitmap(NSSize size, CGFloat scale) {
+ 
+ - (void)refreshVersionPill {
+     BOOL newer = _updateState == ErhaiUpdateStateAvailable && _latestVersion.length > 0;
++    _versionPill.hidden = _model.platformVersion.length == 0;
+     _versionPill.text = newer ? [@"↑ " stringByAppendingString:ErhaiVersionLabel(_latestVersion, nil)]
+                               : ErhaiVersionLabel(_model.platformVersion, nil);
+     _versionPill.style = newer ? ErhaiPillStyleAccentSolid : ErhaiPillStylePlain;
+diff --git a/src/SystemMetrics.m b/src/SystemMetrics.m
+index eb15088..0ae5a2d 100644
+--- a/src/SystemMetrics.m
++++ b/src/SystemMetrics.m
+@@ -137,6 +137,7 @@ static BOOL readLimit(ErhaiSource *source, double *value, NSUInteger index) {
+     ErhaiSource *_brightness;
+ 
+     ErhaiService *_battery;
++    ErhaiService *_shengBattery;
+ }
+ 
+ - (instancetype)initWithProfile:(ErhaiProfile *)profile {
+@@ -179,6 +180,7 @@ static BOOL readLimit(ErhaiSource *source, double *value, NSUInteger index) {
+     _refreshRate = [profile source:kErhaiSlotRefreshRate];
+     _brightness = [profile source:kErhaiSlotBrightness];
+     _battery = [[ErhaiService alloc] initWithClass:@"AppleSmartBattery"];
++    _shengBattery = [[ErhaiService alloc] initWithClass:@"ShengBattery"];
+     _kernelRelease = readSysctlString("kern.osrelease");
+     struct timeval bt = {0};
+     size_t btSize = sizeof(bt);
+@@ -578,6 +580,7 @@ static BOOL readLimit(ErhaiSource *source, double *value, NSUInteger index) {
+ - (ErhaiPowerSample)readPowerFull:(BOOL)full {
+     ErhaiPowerSample out = {0};
+     io_service_t batt = _battery.service;
++    if (!batt) batt = _shengBattery.service;
+     if (!batt) return out;
+ 
+     BOOL rawExt = NO, ext = NO;
+diff --git a/src/UnixnuThermalDiag.h b/src/UnixnuThermalDiag.h
+new file mode 100644
+index 0000000..9114f8c
+--- /dev/null
++++ b/src/UnixnuThermalDiag.h
+@@ -0,0 +1,62 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++// Parser for the [thermal] line of kern.unixnu_disp_diag on sheng (Xiaomi Pad 6S Pro).
++// Each entry is "current/peak" in degrees Celsius. The CPU value is the hottest current value of the
++// cpu0-2, cpu3-6 and cpu7 clusters; the GPU value is the current gpu temperature.
++#pragma once
++#include <math.h>
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++
++typedef enum {
++    ErhaiUnixnuThermalCpu = 0,
++    ErhaiUnixnuThermalGpu = 1,
++} ErhaiUnixnuThermalField;
++
++static inline bool erhai_unixnu_thermal_pair(const char *line, const char *label, double *current) {
++    char needle[48];
++    int n = snprintf(needle, sizeof(needle), " %s ", label);
++    if (n <= 0 || (size_t)n >= sizeof(needle)) return false;
++    const char *p = strstr(line, needle);
++    if (!p) return false;
++    p += (size_t)n;
++    char *end = NULL;
++    double now = strtod(p, &end);
++    if (end == p || *end != '/') return false;
++    char *peakEnd = NULL;
++    (void)strtod(end + 1, &peakEnd);
++    if (peakEnd == end + 1) return false;
++    if (*peakEnd != '\0' && *peakEnd != ' ' && *peakEnd != '\n' && *peakEnd != '\r') return false;
++    if (!isfinite(now) || now < -40.0 || now > 125.0) return false;
++    *current = now;
++    return true;
++}
++
++static inline bool erhai_unixnu_thermal_parse(const char *text, ErhaiUnixnuThermalField field, double *out) {
++    if (!text || !out) return false;
++    const char *begin = strstr(text, "[thermal] ");
++    if (!begin) return false;
++    const char *end = strchr(begin, '\n');
++    size_t len = end ? (size_t)(end - begin) : strlen(begin);
++    if (len == 0 || len >= 1024) return false;
++    char line[1024];
++    memcpy(line, begin, len);
++    line[len] = '\0';
++    if (field == ErhaiUnixnuThermalGpu) {
++        double gpu = 0;
++        if (!erhai_unixnu_thermal_pair(line, "gpu", &gpu)) return false;
++        *out = gpu;
++        return true;
++    }
++    const char *labels[3] = { "cpu0-2", "cpu3-6", "cpu7" };
++    double hottest = -1000.0;
++    for (unsigned i = 0; i < 3; ++i) {
++        double t = 0;
++        if (!erhai_unixnu_thermal_pair(line, labels[i], &t)) return false;
++        if (t > hottest) hottest = t;
++    }
++    *out = hottest;
++    return true;
++}
+diff --git a/src/main.m b/src/main.m
+index fb2a90a..6b1f9e3 100644
+--- a/src/main.m
++++ b/src/main.m
+@@ -108,9 +108,10 @@ static void *kAppearanceKVOContext = &kAppearanceKVOContext;
+     _sessionActive = session ? [session[(__bridge NSString *)kCGSessionOnConsoleKey] boolValue] : YES;
+     _screenAsleep = CGDisplayIsAsleep(CGMainDisplayID());
+     _barRenderer = [[ErhaiMenuBarRenderer alloc] init];
++    BOOL offlineBuild = [info[@"ErhaiStatusOfflineBuild"] boolValue];
+ 
+     // A development build, without a version, is not offered updates.
+-    if (!_profile.managesApp && _toolVersion && info[@"ErhaiStatusRepository"]) {
++    if (!offlineBuild && !_profile.managesApp && _toolVersion && info[@"ErhaiStatusRepository"]) {
+         _toolUpdater = [[ErhaiUpdateController alloc] initWithRepository:info[@"ErhaiStatusRepository"]
+                                                           currentVersion:_toolVersion
+                                                                    title:info[@"CFBundleName"]
+@@ -120,7 +121,7 @@ static void *kAppearanceKVOContext = &kAppearanceKVOContext;
+             [weakSelf refreshUpdateState];
+         };
+     }
+-    if (_profile.platformGithub && _profile.platformVersion) {
++    if (!offlineBuild && _profile.platformGithub && _profile.platformVersion) {
+         _platformUpdater = [[ErhaiUpdateController alloc] initWithRepository:_profile.platformGithub
+                                                               currentVersion:_profile.platformVersion
+                                                                        title:_profile.platformName
+@@ -451,6 +452,7 @@ static void *kAppearanceKVOContext = &kAppearanceKVOContext;
+ }
+ 
+ - (void)refreshUpdateState {
++    if (!_platformUpdater && !_toolUpdater) return;
+     switch (_platformUpdater.state) {
+         case ErhaiUpdateStateIdle:
+             _updateMenuItem.title = L(@"update.check");
+@@ -871,7 +873,8 @@ static void *kAppearanceKVOContext = &kAppearanceKVOContext;
+     if (!_profile.path) {
+         text(L(@"about.profile.generic"));
+     } else {
+-        text([[NSString stringWithFormat:L(@"about.profile.device"), _metrics.machineName] stringByAppendingString:@"\n"]);
++        text([[NSString stringWithFormat:L(@"about.profile.device"),
++                                         _profile.deviceName ?: _metrics.machineName] stringByAppendingString:@"\n"]);
+         NSString *name = _profile.platformName ?: _profile.path.lastPathComponent;
+         text([(_profile.platformVersion ? [NSString stringWithFormat:@"%@ %@", name,
+                                            ErhaiVersionLabel(_profile.platformVersion, _profile.platformCommit)]
+@@ -882,6 +885,9 @@ static void *kAppearanceKVOContext = &kAppearanceKVOContext;
+         if (_profile.platformURL && _profile.noticesURL) text(@" · ");
+         if (_profile.noticesURL) link(L(@"about.noticesLink"), _profile.noticesURL);
+     }
++    if ([info[@"ErhaiStatusOfflineBuild"] boolValue]) {
++        text([NSString stringWithFormat:@"\n%@", L(@"about.offlineBuild")]);
++    }
+ 
+     NSMutableDictionary<NSAboutPanelOptionKey, id> *opts = [NSMutableDictionary dictionary];
+     opts[NSAboutPanelOptionApplicationName] = NSProcessInfo.processInfo.processName;
+diff --git a/tests/platform_version_test.c b/tests/platform_version_test.c
+new file mode 100644
+index 0000000..de9a9f8
+--- /dev/null
++++ b/tests/platform_version_test.c
+@@ -0,0 +1,64 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++#include "PlatformVersion.h"
++#include <assert.h>
++#include <stdio.h>
++#include <string.h>
++
++static void expectNormalized(const char *input, const char *expected) {
++    char out[64] = "";
++    assert(erhai_version_normalize(input, out, sizeof(out)));
++    assert(strcmp(out, expected) == 0);
++}
++
++static void expectRejected(const char *input) {
++    char out[64] = "";
++    assert(!erhai_version_normalize(input, out, sizeof(out)));
++}
++
++int main(void) {
++    expectNormalized("1.0.0", "1.0.0");
++    expectNormalized("1.0.2.5", "1.0.2.5");
++    expectNormalized("v1.0.2.5", "1.0.2.5");
++    expectNormalized("V1.0.2.5", "1.0.2.5");
++    expectNormalized("  v1.0.2.5 \r\n", "1.0.2.5");
++    expectNormalized("0.14.0", "0.14.0");
++    expectRejected(NULL);
++    expectRejected("");
++    expectRejected("   ");
++    expectRejected("v");
++    expectRejected("unknown");
++    expectRejected("null");
++    expectRejected("(null)");
++    expectRejected("0.0.0");
++    expectRejected("0.0");
++    expectRejected("1");
++    expectRejected("1.0.2.5.6");
++    expectRejected("1..0");
++    expectRejected("1.0.");
++    expectRejected("vv1.0.2.5");
++    expectRejected("1.0.2.5x");
++    expectRejected("-1.0.0");
++
++    char small[4] = "";
++    assert(!erhai_version_normalize("1.0.2.5", small, sizeof(small)));
++
++    uint64_t bytes = 0;
++    const char *boot = "window 0x881004000+0x380000000 usable 0x3794fc000 | "
++                       "GpuAddon 0x88b3a4000+0x10d6730 | RootPolicies 0x88c47c000+0x6b0";
++    assert(erhai_gpu_addon_bytes(boot, &bytes));
++    assert(bytes == 17655600ULL);
++    assert(!erhai_gpu_addon_bytes("no addon here", &bytes));
++    assert(!erhai_gpu_addon_bytes("GpuAddon 0x10+0x0 ", &bytes));
++    assert(!erhai_gpu_addon_bytes("GpuAddon 0x10+0x20x", &bytes));
++
++    char version[64] = "";
++    const char *tool = "#!/usr/bin/env python3\n\"\"\"v1.0.2.5 | Verify full sheng boot ZIPs.\"\"\"\n"
++                       "VERSION = \"v1.0.2.5\"\nBASE = \"18f5e85a\"\n";
++    assert(erhai_parse_update_tool_version(tool, version, sizeof(version)));
++    assert(strcmp(version, "1.0.2.5") == 0);
++    assert(!erhai_parse_update_tool_version("VERSION = \"v0.0.0\"\n", version, sizeof(version)));
++    assert(!erhai_parse_update_tool_version("VERSION = \"unknown\"\n", version, sizeof(version)));
++    assert(!erhai_parse_update_tool_version("OTHER = \"v1.0.2.5\"\n", version, sizeof(version)));
++    puts("platform_version_test: passed");
++    return 0;
++}
+diff --git a/tests/run b/tests/run
+index f1a8da9..2ab57cf 100755
+--- a/tests/run
++++ b/tests/run
+@@ -9,13 +9,16 @@ out=${OUT:-$root/build/tests}
+ mkdir -p "$out"
+ c=("$CC" -isysroot "$SDK" -mmacosx-version-min=14.0 -Wall -Wextra -Werror -I"$root/src")
+ 
+-for test in format_test version_test; do
++for test in format_test version_test thermal_diag_test platform_version_test; do
+     "${c[@]}" -std=c11 -fsanitize=address,undefined -fno-sanitize-recover=all "$root/tests/$test.c" -o "$out/$test"
+     "$out/$test"
+ done
+ 
+ python3 "$root/tests/localization_test.py"
+ 
++"${c[@]}" -fobjc-arc "$root/tests/version_label_test.m" -framework Foundation -o "$out/version_label_test"
++"$out/version_label_test"
++
+ "${c[@]}" -fobjc-arc "$root/tests/popover_test.m" "$root"/src/{StatusPopoverView,Controls,Prefs,Profile,Registry,SystemMetrics}.m \
+     -framework AppKit -framework Foundation -framework CoreGraphics -framework QuartzCore -framework IOKit \
+     -framework ApplicationServices -framework SystemConfiguration -o "$out/popover_test"
+diff --git a/tests/thermal_diag_test.c b/tests/thermal_diag_test.c
+new file mode 100644
+index 0000000..6525a44
+--- /dev/null
++++ b/tests/thermal_diag_test.c
+@@ -0,0 +1,61 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++// Field parsing tests for kern.unixnu_disp_diag's [thermal] line.
++#include "UnixnuThermalDiag.h"
++#include <stdio.h>
++
++static int failures = 0;
++
++#define CHECK(x) do { \
++    if (!(x)) { \
++        fprintf(stderr, "FAIL line %d: %s\n", __LINE__, #x); \
++        ++failures; \
++    } \
++} while (0)
++
++static int near(double a, double b) { return fabs(a - b) < 1e-6; }
++
++int main(void) {
++    const char *sample = "[gpu ifpc] en=0\n"
++        "[thermal] n=74844 cpu0-2 60.2/87.6 cpu3-6 67.7/97.5 cpu7 70.1/98.3 cpuss 64.6/90.3 "
++        "gpu 61.0/79.6 modem 55.5/68.9 other 61.0/80.0 unnamed 56.3/71.7\n"
++        "[sleep] stage=2\n";
++    double v = 0;
++
++    CHECK(erhai_unixnu_thermal_parse(sample, ErhaiUnixnuThermalCpu, &v));
++    CHECK(near(v, 70.1));
++    CHECK(erhai_unixnu_thermal_parse(sample, ErhaiUnixnuThermalGpu, &v));
++    CHECK(near(v, 61.0));
++
++    const char *other = "[thermal] n=1 cpu0-2 45.5/50.0 cpu3-6 48.0/52.0 cpu7 51.2/60.0 cpuss 47.0/49.0 gpu 44.4/50.0";
++    CHECK(erhai_unixnu_thermal_parse(other, ErhaiUnixnuThermalCpu, &v));
++    CHECK(near(v, 51.2));
++    CHECK(erhai_unixnu_thermal_parse(other, ErhaiUnixnuThermalGpu, &v));
++    CHECK(near(v, 44.4));
++
++    const char *cpuOnly = "[thermal] n=2 cpu0-2 40/45 cpu3-6 42/46 cpu7 44/48 cpuss 41/43";
++    CHECK(erhai_unixnu_thermal_parse(cpuOnly, ErhaiUnixnuThermalCpu, &v));
++    CHECK(near(v, 44.0));
++    CHECK(!erhai_unixnu_thermal_parse(cpuOnly, ErhaiUnixnuThermalGpu, &v));
++
++    const char *missingCluster = "[thermal] n=3 cpu0-2 40/45 cpu3-6 42/46 gpu 41/43";
++    CHECK(!erhai_unixnu_thermal_parse(missingCluster, ErhaiUnixnuThermalCpu, &v));
++    CHECK(erhai_unixnu_thermal_parse(missingCluster, ErhaiUnixnuThermalGpu, &v));
++    CHECK(near(v, 41.0));
++
++    const char *outOfRange = "[thermal] n=4 cpu0-2 40/45 cpu3-6 42/46 cpu7 150/160 cpuss 41/43 gpu 41/43";
++    CHECK(!erhai_unixnu_thermal_parse(outOfRange, ErhaiUnixnuThermalCpu, &v));
++
++    const char *malformed = "[thermal] n=5 cpu0-2 40/45 cpu3-6 42/46 cpu7 44 cpuss 41/43 gpu 41/43";
++    CHECK(!erhai_unixnu_thermal_parse(malformed, ErhaiUnixnuThermalCpu, &v));
++
++    const char *missingLine = "[sleep] stage=2 cpu0-2 40/45\n";
++    CHECK(!erhai_unixnu_thermal_parse(missingLine, ErhaiUnixnuThermalCpu, &v));
++    CHECK(!erhai_unixnu_thermal_parse(NULL, ErhaiUnixnuThermalCpu, &v));
++
++    if (failures) {
++        fprintf(stderr, "thermal_diag_test: %d failures\n", failures);
++        return 1;
++    }
++    puts("thermal_diag_test: passed");
++    return 0;
++}
+diff --git a/tests/version_label_test.m b/tests/version_label_test.m
+new file mode 100644
+index 0000000..1839bda
+--- /dev/null
++++ b/tests/version_label_test.m
+@@ -0,0 +1,17 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++#import "StatusFormat.h"
++#include <assert.h>
++
++int main(void) {
++    @autoreleasepool {
++        assert([ErhaiVersionLabel(@"1.0.0", nil) isEqualToString:@"v1.0.0"]);
++        assert([ErhaiVersionLabel(@"1.0.2.5", nil) isEqualToString:@"v1.0.2.5"]);
++        assert([ErhaiVersionLabel(@"v1.0.2.5", nil) isEqualToString:@"v1.0.2.5"]);
++        assert([ErhaiVersionLabel(@"V1.0.2.5", nil) isEqualToString:@"v1.0.2.5"]);
++        assert([ErhaiVersionLabel(@"v1.0.2.5", @"abc1234def") isEqualToString:@"v1.0.2.5 · abc1234"]);
++        assert(![ErhaiVersionLabel(@"", nil) hasPrefix:@"vv"]);
++        assert(![ErhaiVersionLabel(nil, nil) hasPrefix:@"vv"]);
++        puts("version_label_test: passed");
++    }
++    return 0;
++}

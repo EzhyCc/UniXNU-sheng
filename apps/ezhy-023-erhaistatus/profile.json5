@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "device": { "symbol": "ipad.landscape", "name": "Xiaomi Pad 6S Pro 12.4" },
+  "hardware": {
+    "gpu_name": "Adreno 740",
+    "cpu_temp": { "unixnu_diag": "cpu" },
+    "gpu_temp": { "unixnu_diag": "gpu" }
+  }
+}
